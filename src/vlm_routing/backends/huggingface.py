@@ -15,6 +15,22 @@ from vlm_routing.types import GenerationOutput
 _DEFAULT_SETTINGS_PATH = Path(__file__).resolve().parents[3] / "configs/inference_settings.json"
 
 
+def load_checkpoint_registry(settings_path: Path | None = None) -> dict[str, dict[str, str]]:
+    """Load and merge all pinned expert and scene-router checkpoints from JSON settings."""
+    settings = json.loads((settings_path or _DEFAULT_SETTINGS_PATH).read_text(encoding="utf-8"))
+    registry: dict[str, dict[str, str]] = {}
+    for section in ("experts", "scene_router", "checkpoints"):
+        block = settings.get(section)
+        if isinstance(block, dict):
+            for key, spec in block.items():
+                if not isinstance(spec, dict) or "repo_id" not in spec or "revision" not in spec:
+                    raise ValueError(f"Malformed checkpoint spec for {key!r} in {section!r}.")
+                registry[str(key)] = {k: str(v) for k, v in spec.items()}
+    if not registry:
+        raise ValueError("No checkpoint entries found in inference_settings.json.")
+    return registry
+
+
 def bind_gpu_uuid(gpu_uuid: str | None = None) -> str:
     """Bind CUDA visibility to an explicitly allocated GPU UUID (never modifies other GPUs)."""
     target = gpu_uuid or os.environ.get("VLM_ROUTING_GPU_UUID") or os.environ.get("CUDA_VISIBLE_DEVICES")
@@ -56,8 +72,7 @@ class HuggingFaceVLMBackend:
 
         self._torch = torch
         self._device = device
-        settings = json.loads((settings_path or _DEFAULT_SETTINGS_PATH).read_text(encoding="utf-8"))
-        checkpoints: dict[str, dict[str, str]] = settings["checkpoints"]
+        checkpoints = load_checkpoint_registry(settings_path)
         cache_root = str(Path(cache_dir))
 
         self.processors: dict[str, Any] = {}

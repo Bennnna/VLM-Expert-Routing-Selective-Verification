@@ -70,3 +70,35 @@ def compute_rouge_l(prediction: str, references: Sequence[str]) -> float:
         ) from exc
     scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
     return max(float(scorer.score(ref, prediction)["rougeL"].fmeasure) for ref in references)
+
+
+def compute_spice(
+    predictions: Mapping[str, str],
+    references: Mapping[str, Sequence[str]],
+) -> tuple[float, dict[str, float]]:
+    """Compute corpus and per-item SPICE All F-score via pycocoevalcap 1.2 (Section 4.1).
+
+    Requires both ``pycocoevalcap`` (``pip install -e '.[eval]'``) and a working
+    Java runtime. Raises an explicit error rather than returning a silent 0.0
+    fallback if either dependency is unavailable.
+    """
+    if set(predictions.keys()) != set(references.keys()):
+        raise ValueError("predictions and references must have identical question IDs.")
+    if not predictions:
+        raise ValueError("Cannot compute SPICE on an empty mapping.")
+
+    try:
+        from pycocoevalcap.spice.spice import Spice
+    except ImportError as exc:
+        raise ImportError(
+            "SPICE scoring requires `pycocoevalcap>=1.2` (`pip install -e '.[eval]'`) and a Java runtime."
+        ) from exc
+
+    gts = {qid: list(refs) for qid, refs in references.items()}
+    res = {qid: [pred] for qid, pred in predictions.items()}
+    mean_score, per_item_raw = Spice().compute_score(gts, res)
+    ordered_ids = list(gts.keys())
+    per_item = {
+        qid: float(entry["All"]["f"]) for qid, entry in zip(ordered_ids, per_item_raw, strict=True)
+    }
+    return float(mean_score), per_item

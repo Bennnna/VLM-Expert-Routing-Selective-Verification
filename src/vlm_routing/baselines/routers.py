@@ -309,6 +309,94 @@ def evaluate_ridge_router_cv(
     )
 
 
+def evaluate_nearest_neighbor_tfidf(
+    dev_questions: Mapping[str, Mapping[str, Any]],
+    dev_expert_scores: Mapping[ExpertId, Mapping[str, Mapping[str, Any]]],
+    eval_questions: Mapping[str, Mapping[str, Any]],
+    eval_expert_scores: Mapping[ExpertId, Mapping[str, Mapping[str, Any]]],
+    *,
+    enforce_expected_counts: bool = False,
+) -> tuple[RouterBaselineReport, dict[str, ExpertId]]:
+    """Development-only 1-NN word TF-IDF cosine router (Section 4.2, Table 3).
+
+    Fits smoothed IDF and per-question ROUGE-L winners strictly on the disjoint
+    development split (e.g., 4 development logs / 12 QAs), then assigns each
+    evaluation question to the nearest development neighbor's winner (falling
+    back to the development majority winner when cosine similarity is 0).
+    """
+    dev_logs = {q["group_id"] for q in dev_questions.values() if q.get("group_id")}
+    eval_logs = {q["group_id"] for q in eval_questions.values() if q.get("group_id")}
+    if dev_logs & eval_logs:
+        raise ValueError(
+            f"Development and evaluation physical logs overlap: {sorted(dev_logs & eval_logs)}"
+        )
+    if not dev_questions or not eval_questions:
+        raise ValueError("Both dev_questions and eval_questions must be non-empty.")
+
+    labels: dict[str, ExpertId] = {
+        qid: max(
+            EXPERT_POOL,
+            key=lambda m: (float(dev_expert_scores[m][qid]["rouge_l"]), -EXPERT_POOL.index(m)),
+        )
+        for qid in dev_questions
+    }
+    prior = Counter(labels.values())
+    fallback: ExpertId = max(EXPERT_POOL, key=lambda m: (prior[m], -EXPERT_POOL.index(m)))
+
+    df: Counter[str] = Counter()
+    for q in dev_questions.values():
+        for term in tokenize_terms(q["question"]):
+            df[term] += 1
+    n_dev = len(dev_questions)
+    idf = {t: 1.0 + math.log((1.0 + n_dev) / (1.0 + count)) for t, count in df.items()}
+
+    def _tfidf_vec(question: str) -> dict[str, float]:
+        weights = {t: n * idf[t] for t, n in tokenize_terms(question).items() if t in idf}
+        norm = math.sqrt(sum(w * w for w in weights.values()))
+        if norm <= 0.0:
+            return {}
+        return {t: w / norm for t, w in weights.items()}
+
+    dev_sorted = sorted(dev_questions)
+    dev_vecs = {qid: _tfidf_vec(dev_questions[qid]["question"]) for qid in dev_sorted}
+
+    choices: dict[str, ExpertId] = {}
+    for qid, row in eval_questions.items():
+        vec = _tfidf_vec(row["question"])
+        best_qid = dev_sorted[0]
+        best_sim = -1.0
+        for d_qid in dev_sorted:
+            sim = math.fsum(w * dev_vecs[d_qid].get(t, 0.0) for t, w in vec.items())
+            if sim > best_sim:
+                best_sim = sim
+                best_qid = d_qid
+        choices[qid] = labels[best_qid] if best_sim > 0.0 else fallback
+
+    if enforce_expected_counts:
+        sp, bp, rl = _score_choice_map(choices, eval_expert_scores)
+    else:
+        def _mean_metric(metric: str) -> float:
+            vals = [
+                float(eval_expert_scores[choices[qid]][qid][metric])
+                for qid in choices
+                if eval_expert_scores[choices[qid]][qid].get(metric) is not None
+            ]
+            return sum(vals) / len(vals) if vals else 0.0
+
+        sp = _mean_metric("spice")
+        bp = _mean_metric("yes_no_prefix_accuracy")
+        rl = _mean_metric("rouge_l")
+
+    report = RouterBaselineReport(
+        name=f"1-NN TF-IDF ({len(dev_logs) or n_dev} dev logs, {n_dev} QAs)",
+        assignments=dict(Counter(choices.values())),
+        spice=sp,
+        binary_prefix=bp,
+        rouge_l=rl,
+    )
+    return report, choices
+
+
 def evaluate_all_table3_baselines(
     questions: Mapping[str, Mapping[str, Any]],
     expert_scores: Mapping[ExpertId, Mapping[str, Mapping[str, Any]]],

@@ -77,9 +77,11 @@ All values below are reproduced directly by `vlm-routing verify-s1` and `vlm-rou
 | §3.4, Eqs. (3), (C.6): Prompt builder, contract parsers `Pi_V`/`Pi_J`, `Rev_pi`, 11-call shared runner | `src/vlm_routing/verification/contract.py`, `engine.py` |
 | §3.4.1 Prop. 1, Eqs. (4), (C.9): Call budgets & output-equivalent lower bound | `src/vlm_routing/routing/schedules.py` |
 | §3.4.1 Eq. (5), Eq. (C.10), Prop. 2 Eq. (6): Score decomposition, Fréchet, `v_{pi,sigma}`, Clopper–Pearson | `src/vlm_routing/evaluation/analytics.py` |
-| §4.2 Table 3: Uniform random, 5-fold Form Classifier, 5-fold CV Ridge | `src/vlm_routing/baselines/routers.py` |
-| §4.1–4.6: Offline S1 40-log auditor & paired physical-log bootstrap | `src/vlm_routing/evaluation/audit_s1.py`, `metrics.py` |
-| Appendix A–B: Exact 50 log splits, pinned model commit hashes, regexes, verbatim prompts | `configs/` |
+| §4.2 Table 3: Uniform random, 1-NN TF-IDF, 5-fold Form Classifier, 5-fold CV Ridge | `src/vlm_routing/baselines/routers.py` |
+| §4.5.4 & §4.5.6: Image-intervention controls (`blank`, `shuffled`) & 5 rewording templates | `src/vlm_routing/evaluation/interventions.py` |
+| §4.1–4.6: Offline S1 40-log auditor, ROUGE-L/SPICE wrappers & paired physical-log bootstrap | `src/vlm_routing/evaluation/audit_s1.py`, `metrics.py` |
+| End-to-end manifest runners (`run-candidates`, `run-reviews`) & pinned HF FP16 backend | `src/vlm_routing/cli.py`, `backends/huggingface.py` |
+| Appendix A–B: Exact 50 log splits, pinned model commit hashes (`2B/4B/8B/llava`), regexes, verbatim prompts | `configs/` |
 
 ---
 
@@ -113,6 +115,10 @@ To run fresh GPU inference against the pinned FP16 greedy checkpoints (`Qwen/Qwe
 ```bash
 python -m pip install -e ".[gpu,eval]"
 export VLM_ROUTING_GPU_UUID="GPU-your-allocated-device-uuid"
+
+# Run clean candidate generation and Stage-2 verification on a prepared DriveLM manifest
+vlm-routing run-candidates --manifest manifest.jsonl --output candidates.jsonl --cache-dir /path/to/hf_cache
+vlm-routing run-reviews --manifest manifest.jsonl --candidates candidates.jsonl --output reviews.jsonl --cache-dir /path/to/hf_cache
 ```
 
 Model weights and raw DriveLM/nuScenes images are **not** bundled in this repository and remain governed by their respective upstream licenses.
