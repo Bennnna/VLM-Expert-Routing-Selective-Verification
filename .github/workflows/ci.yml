@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Compile-check all Python sources
+        run: python -m compileall -q src scripts tests
+
+      - name: Run unit, contract, proposition, and parity tests
+        run: pytest -v
+
+      - name: Run offline 40-log (14,650 QA) Supplementary File S1 audit
+        run: python scripts/verify_s1_audit.py
+
+      - name: Run Table 3 question-only router baselines (5-fold CV)
+        run: python scripts/run_router_baselines.py

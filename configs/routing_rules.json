@@ -1,0 +1,13 @@
+{
+  "stage1_question_form": {
+    "REQUEST": "^\\s*(?:can|could|would|will)\\s+you\\s+(?:describe|explain|tell|list|identify|name)\\b",
+    "BINARY": "^\\s*(?:is|are|am|was|were|do|does|did|has|have|had|can|could|should|would|will|must|may|might)\\b",
+    "OPEN": "^\\s*(?:what|where|which|why|when|how|describe|list|identify|name|explain)\\b"
+  },
+  "selective_gate_predicates": {
+    "PREFIX": "^(?:answer\\s*:\\s*|a\\s*:\\s*)",
+    "FINITE": "\\b(?:is|are|was|were|be|been|being|have|has|had|do|does|did|can|could|should|would|will|may|might|must|appear|appears|indicate|indicates|show|shows|stop|stops|proceed|proceeds|move|moves|wait|waits|turn|turns)\\b",
+    "EXIST": "^there\\s+(?:is|are|was|were)\\b"
+  },
+  "binary_initial_label": "^\\s*(?:(?:a|answer):\\s*)?(yes|no)(?=[\\s.,;:!?]|$)"
+}

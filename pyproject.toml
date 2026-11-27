@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vlm-expert-routing-verification"
+version = "1.0.0"
+description = "Reference implementation and offline audit suite for Mathematical Analysis of Vision-Language Model Expert Routing and Selective Verification for Autonomous Driving Visual Question Answering."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Jiwoo Jung"},
+  {name = "Sungwoo Kim"},
+  {name = "Yipene Cedric Francois Bassole"},
+  {name = "Yunsick Sung"},
+]
+keywords = [
+  "autonomous driving",
+  "vision-language models",
+  "model routing",
+  "selective verification",
+  "visual question answering",
+]
+dependencies = [
+  "numpy>=1.24",
+  "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+gpu = [
+  "torch>=2.3",
+  "transformers>=4.49",
+  "accelerate>=0.34",
+  "qwen-vl-utils>=0.0.8",
+]
+eval = [
+  "rouge-score>=0.1.2",
+  "pycocoevalcap>=1.2",
+]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+vlm-routing = "vlm_routing.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = ["E501"]

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+.venv/
+venv/
+
+# Local datasets, caches, model weights, and run outputs
+data/
+cache/
+outputs/
+*.ckpt
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
