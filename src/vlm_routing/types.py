@@ -35,7 +35,7 @@ class QueryItem:
 
 @dataclass(frozen=True)
 class ReviewPolicySpec:
-    """Formal triple (V_pi, l_max(pi), e_pi) parameterizing a Stage-2 review policy (Section 3.4)."""
+    """Formal triple (V_p, t_p, e_p) parameterizing a Stage-2 review policy p (Section 3.4)."""
 
     name: str
     roles: tuple[Literal["SINGLE", "A", "B"], ...]
@@ -45,12 +45,12 @@ class ReviewPolicySpec:
     def __post_init__(self) -> None:
         if self.peer_exchange and (self.roles != ("A", "B") or self.rounds != 2):
             raise ValueError(
-                "Peer exchange (e_pi=1) is defined only when V_pi=(A, B) and l_max(pi)=2."
+                "Peer exchange (e_p=1) is defined only when V_p=(A, B) and t_p=2."
             )
 
     @property
     def review_calls(self) -> int:
-        """Exact call budget d_pi = |V_pi| * l_max(pi) + 1 per executed review."""
+        """Exact call budget d_p = |V_p| * t_p + 1 per executed review."""
         return len(self.roles) * self.rounds + 1
 
 
@@ -81,7 +81,7 @@ class GenerationOutput:
 
 @dataclass(frozen=True)
 class ContractParseResult:
-    """Output of deterministic contract parsers Pi_V and Pi_J (Equation C.6)."""
+    """Output of deterministic contract parsers U_v and U_j (Equation C.6)."""
 
     status: Literal["parsed", "contract_failure"]
     format: Literal["json", "labelled_lines", "none"]

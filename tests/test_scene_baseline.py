@@ -1,4 +1,4 @@
-"""Unit tests for Scene-level JSONv4 parsers and m_SC = bot termination rule (Section 4.5.1)."""
+"""Unit tests for Scene-level JSONv4 parsers and m_s = bot termination rule (Section 4.5.1)."""
 
 from __future__ import annotations
 

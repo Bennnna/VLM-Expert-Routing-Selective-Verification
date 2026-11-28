@@ -53,7 +53,7 @@ def _cmd_demo() -> int:
             "8B": "A blue van and a motorcycle ahead.",
         },
     )
-    kappa_4 = expert_to_label(sample.qa_id)["4B"]
+    k_4 = expert_to_label(sample.qa_id)["4B"]
 
     def mock_handler(model_key: str, images: Any, prompt: str, max_new_tokens: int) -> GenerationOutput:
         if "\nROLE: JUDGE\n" in prompt:
@@ -61,7 +61,7 @@ def _cmd_demo() -> int:
                 "TARGET_OBJECT": "front road users",
                 "QUESTION_CONDITION": "SCENE_DESCRIPTION",
                 "EVIDENCE_ASSESSMENT": "Candidate matches visible van and motorcycle.",
-                "SELECTED_CANDIDATE": kappa_4,
+                "SELECTED_CANDIDATE": k_4,
                 "REASON": "Best supported by visible scene.",
             }
         else:
@@ -70,7 +70,7 @@ def _cmd_demo() -> int:
                 "QUESTION_CONDITION": "SCENE_DESCRIPTION",
                 "OBSERVATIONS": "Blue van and motorcycle visible.",
                 "COUNTEREVIDENCE": "No trailer observed.",
-                "SUPPORT": kappa_4,
+                "SUPPORT": k_4,
                 "UNCERTAINTY": "Low.",
             }
         return GenerationOutput(text=json.dumps(payload), finish_reason="eos")
@@ -109,7 +109,7 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
     )
     print(
         f"Accounting: {report.n_questions:,} questions | {report.n_candidate_calls:,} candidate calls | "
-        f"{report.n_gate_activations} gate activations ({report.n_existential_passing} pass EX) | "
+        f"{report.n_gate_activations} gate activations ({report.n_existential_passing} pass X) | "
         f"{report.n_unique_review_calls:,} unique review calls"
     )
     print("\nTable 2 Policies (4-decimal display):")
@@ -135,21 +135,21 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
 
     p1 = report.proposition1_exchange2
     print(
-        f"\nProposition 1 (Exchange 2, d_pi=5): full={p1.c_full:,}, lazy={p1.c_lazy:,}, "
-        f"short={p1.c_short:,} (optimal={p1.short_is_optimal}), E4-first={p1.c_e4_first:,} "
+        f"\nProposition 1 (Exchange 2, d_p=5): n(w_f)={p1.c_full:,}, n(w_l)={p1.c_lazy:,}, "
+        f"n(w_s)={p1.c_short:,} (optimal={p1.short_is_optimal}), E4-first={p1.c_e4_first:,} "
         f"(saves {p1.savings_probe_order:,} probe calls, {p1.savings_lazy_to_short} review calls)"
     )
     print(
         f"Equation (5) Open SPICE (Exchange 2 vs Stage-1): "
-        f"{report.exchange2_vs_stage1_open_gains} gains (W+={report.exchange2_vs_stage1_open_gain_sum:.4f}), "
-        f"{report.exchange2_vs_stage1_open_losses} losses (W-={report.exchange2_vs_stage1_open_loss_sum:.4f}), "
+        f"{report.exchange2_vs_stage1_open_gains} gains (s_+={report.exchange2_vs_stage1_open_gain_sum:.4f}), "
+        f"{report.exchange2_vs_stage1_open_losses} losses (s_-={report.exchange2_vs_stage1_open_loss_sum:.4f}), "
         f"net={report.exchange2_vs_stage1_open_gain_sum - report.exchange2_vs_stage1_open_loss_sum:.4f}"
     )
 
-    # Section 5 Proposition 2 cost-adjusted ROUGE-L utility 1,000 * v_{pi, sigma} at lambda = 0.0010
+    # Section 5 Proposition 2 cost-adjusted ROUGE-L utility 1,000 * v(p, w) at lambda = 0.0010
     lam = 0.0010
     n_q = report.n_questions
-    print("\nProposition 2 Cost-Adjusted ROUGE-L Utility (1,000 * v_{pi,sigma}, lambda=0.0010):")
+    print("\nProposition 2 Cost-Adjusted ROUGE-L Utility (1,000 * v(p, w), lambda=0.0010):")
     s1_u = 1000.0 * cost_adjusted_utility(float(report.policy_metrics["stage1"]["rouge_l"]), 1.0, lam)
     print(f"  Stage-1      : {s1_u:.4f}")
     for pol in ("independent1", "independent2", "single", "exchange2"):
@@ -498,12 +498,12 @@ def main(argv: list[str] | None = None) -> int:
         "--mode",
         choices=("selective", "broad"),
         default="selective",
-        help="Gate mode: selective (G_S + R_pi) or broad (G_B + A_{B,pi})",
+        help="Gate mode: selective (G_s + f_a) or broad (G_b + a_b(p, q))",
     )
     p_rev.add_argument(
         "--no-short-circuit",
         action="store_true",
-        help="Disable Proposition 1 EX(a_4) short-circuiting (runs sigma_lazy instead of sigma_short)",
+        help="Disable Proposition 1 X(a_4) short-circuiting (runs w_l instead of w_s)",
     )
     p_rev.add_argument("--cache-dir", type=Path, default=None, help="Local HuggingFace cache dir")
     p_rev.add_argument("--gpu-uuid", type=str, default=None, help="Allocated GPU UUID")

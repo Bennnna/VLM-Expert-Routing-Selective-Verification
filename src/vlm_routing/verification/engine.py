@@ -1,4 +1,4 @@
-"""Parameterized Stage-2 review operator Rev_pi and shared-call runner (Equations 3, C.6, C.8)."""
+"""Parameterized Stage-2 review operator O_p and shared-call runner (Equations 3, C.6, C.8)."""
 
 from __future__ import annotations
 
@@ -124,16 +124,16 @@ def execute_review_policy(
     mode: str = "selective",
     short_circuit_existential: bool = True,
 ) -> PolicyExecutionResult:
-    """Execute Stage-2 operator Rev_pi for one policy on one query (Equations 3 and C.6–C.8).
+    """Execute Stage-2 operator O_p for one policy p on one query (Equations 3 and C.6–C.8).
 
     Parameters
     ----------
     mode:
-        ``"selective"`` for format-and-consensus gate G_S + R_pi (Equation 3),
-        or ``"broad"`` for broad-trigger activation G_B + A_{B,pi} (Equation C.6).
+        ``"selective"`` for Format-and-Consensus Gate G_s + f_a (Equation 3),
+        or ``"broad"`` for Broad Activation Rule G_b + a_b(p, q) (Equation C.6).
     short_circuit_existential:
         When True under ``mode="selective"``, implements Proposition 1 schedule
-        ``sigma_short`` by omitting review when ``EX(a_4) = 0``.
+        ``w_s`` by omitting review when ``X(a_4) = 0``.
     """
     form = classify_question_form(query.question)
     baseline_model = select_stage1_expert(query.question)
@@ -232,13 +232,13 @@ def execute_review_policy(
     all_calls = (*ordered_actor_calls, judge_rec)
 
     if mode == "selective":
-        kappa_4 = expert_to_label(query.qa_id)["4B"]
+        k_4 = expert_to_label(query.qa_id)["4B"]
         replaced = selective_replacement_indicator(
             gate_active=True,
             answer_4b=query.direct_answers["4B"],
             final_round_supports=final_supports,
             judge_selection=judge_rec.parsed.selection,
-            target_label=kappa_4,
+            target_label=k_4,
             eligible_labels=allowed_labels,
         )
         selected_model: ExpertId = "4B" if replaced else baseline_model
@@ -253,7 +253,7 @@ def execute_review_policy(
             calls=all_calls,
         )
 
-    # Broad review mode A_{B,pi}(q) (Equation C.6)
+    # Broad review mode a_b(p, q) (Equation C.6)
     cid_to_model = anonymized_label_map(query.qa_id)
     j_sel = judge_rec.parsed.selection
     if judge_rec.parsed.status == "parsed" and j_sel in allowed_labels:
@@ -378,7 +378,7 @@ def evaluate_all_policies_shared(
     single_ev = run_call("single_evidence", "SINGLE", [])
     single_judge = run_call("single_judge", "JUDGE", [_proposal_payload(single_ev)])
 
-    kappa_4 = expert_to_label(query.qa_id)["4B"]
+    k_4 = expert_to_label(query.qa_id)["4B"]
     policy_bundles = {
         "single": ((single_ev,), single_judge, (single_ev, single_judge)),
         "independent1": ((alpha_r1, beta_r1), ind1_judge, (alpha_r1, beta_r1, ind1_judge)),
@@ -402,7 +402,7 @@ def evaluate_all_policies_shared(
             answer_4b=query.direct_answers["4B"],
             final_round_supports=supports,
             judge_selection=judge_rec.parsed.selection,
-            target_label=kappa_4,
+            target_label=k_4,
             eligible_labels=allowed,
         )
         chosen: ExpertId = "4B" if replaced else baseline_model

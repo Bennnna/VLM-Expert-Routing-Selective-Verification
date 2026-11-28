@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ScheduleBudgets:
-    """Exact call counts for sigma_full, sigma_lazy, sigma_short, and universal lower bound."""
+    """Exact call counts for w_f, w_l, w_s, and universal lower bound over W_p."""
 
     n_total: int
     n_icl: int
@@ -24,12 +24,12 @@ class ScheduleBudgets:
 
     @property
     def savings_full_to_lazy(self) -> int:
-        """C(sigma_full) - C(sigma_lazy) = 2N - N_ICL - |A_S| (Equation C.9)."""
+        """n(w_f) - n(w_l) = 2n - n_c - |A_s| (Equation C.9)."""
         return self.c_full - self.c_lazy
 
     @property
     def savings_lazy_to_short(self) -> int:
-        """C(sigma_lazy) - C(sigma_short) = d_pi * (|A_S| - |A_EX|) (Equation C.9)."""
+        """n(w_l) - n(w_s) = d_p * (|A_s| - |A_e|) (Equation C.9)."""
         return self.c_lazy - self.c_short
 
     @property
@@ -39,7 +39,7 @@ class ScheduleBudgets:
 
     @property
     def short_is_optimal(self) -> bool:
-        """True iff sigma_short achieves the universal output-equivalent lower bound."""
+        """True iff w_s achieves the universal output-equivalent lower bound over W_p."""
         return self.c_short == self.c_lower_bound
 
 
@@ -58,34 +58,34 @@ def compute_schedule_budgets(
     Parameters
     ----------
     n_total:
-        Total cohort size ``N = |Q|``.
+        Total cohort size ``n = |Q_c|``.
     n_icl:
-        Open-form queries matching an ICL demonstration ``N_ICL = |I_ICL|``.
+        Open-form queries matching an ICL demonstration ``n_c = |I_c|``.
     n_selective:
-        Selectively activated queries ``|A_S|``.
+        Selectively activated queries ``|A_s|``.
     n_existential:
-        Activated queries whose 4B answer passes ``EX(a_4) = 1`` (``|A_EX|``).
+        Activated queries whose 4B answer passes ``X(a_4) = 1`` (``|A_e|``).
     n_ex_distinct:
-        Queries in ``I_ICL`` with ``EX(a_4) = 1`` and ``a_4 != a_2`` (``N_EX^!=``).
+        Queries in ``I_c`` with ``X(a_4) = 1`` and ``a_4 != a_2`` (``n_e = |I_e|``).
     review_calls_per_item:
-        Fixed review call bundle size ``d_pi`` (2, 3, 5, or 5).
+        Fixed review call bundle size ``d_p`` (2, 3, 5, or 5).
     n_a_ex_distinct:
-        Cardinality ``|A_EX^!=|``; defaults to ``n_existential`` when all ``a_4 != a_2``.
+        Cardinality ``|A_d|``; defaults to ``n_existential`` when all ``a_4 != a_2``.
     """
     a_ex_neq = n_existential if n_a_ex_distinct is None else n_a_ex_distinct
     if not (0 <= a_ex_neq <= n_existential <= n_selective <= n_icl <= n_total):
-        raise ValueError("Invalid subset cardinalities: require |A_EX^!=|<=|A_EX|<=|A_S|<=N_ICL<=N.")
+        raise ValueError("Invalid subset cardinalities: require |A_d|<=|A_e|<=|A_s|<=n_c<=n.")
     if not (0 <= n_ex_distinct <= n_icl):
-        raise ValueError("Invalid N_EX^!= cardinality: require 0 <= N_EX^!= <= N_ICL.")
+        raise ValueError("Invalid n_e cardinality: require 0 <= n_e <= n_c.")
     if review_calls_per_item < 0:
         raise ValueError("review_calls_per_item must be non-negative.")
 
-    d_pi = review_calls_per_item
-    c_full = 3 * n_total + d_pi * n_selective
-    c_lazy = n_total + n_icl + (1 + d_pi) * n_selective
-    c_short = n_total + n_icl + n_selective + d_pi * n_existential
-    c_e4_first = n_total + n_icl + n_ex_distinct + d_pi * a_ex_neq
-    c_lower_bound = n_total + n_icl + min(n_selective, n_ex_distinct) + d_pi * a_ex_neq
+    d_p = review_calls_per_item
+    c_full = 3 * n_total + d_p * n_selective
+    c_lazy = n_total + n_icl + (1 + d_p) * n_selective
+    c_short = n_total + n_icl + n_selective + d_p * n_existential
+    c_e4_first = n_total + n_icl + n_ex_distinct + d_p * a_ex_neq
+    c_lower_bound = n_total + n_icl + min(n_selective, n_ex_distinct) + d_p * a_ex_neq
 
     return ScheduleBudgets(
         n_total=n_total,
@@ -94,7 +94,7 @@ def compute_schedule_budgets(
         n_existential=n_existential,
         n_ex_distinct=n_ex_distinct,
         n_a_ex_distinct=a_ex_neq,
-        review_calls_per_item=d_pi,
+        review_calls_per_item=d_p,
         c_full=c_full,
         c_lazy=c_lazy,
         c_short=c_short,

@@ -1,4 +1,4 @@
-"""Unit tests for Stage-2 anonymization, 256x256 patch cropping, contract parser, and Rev_pi."""
+"""Unit tests for Stage-2 anonymization, 256x256 patch cropping, contract parser, and O_p."""
 
 from __future__ import annotations
 
@@ -98,7 +98,7 @@ class TestVerificationContract(unittest.TestCase):
                 "8B": "A blue van ahead.",
             },
         )
-        kappa_4 = expert_to_label(query.qa_id)["4B"]
+        k_4 = expert_to_label(query.qa_id)["4B"]
 
         def handler(
             model_key: str, images: object, prompt: str, max_new_tokens: int
@@ -108,7 +108,7 @@ class TestVerificationContract(unittest.TestCase):
                     "TARGET_OBJECT": "front vehicles",
                     "QUESTION_CONDITION": "SCENE_DESCRIPTION",
                     "EVIDENCE_ASSESSMENT": "Consistent.",
-                    "SELECTED_CANDIDATE": kappa_4,
+                    "SELECTED_CANDIDATE": k_4,
                     "REASON": "Supported.",
                 }
             else:
@@ -117,7 +117,7 @@ class TestVerificationContract(unittest.TestCase):
                     "QUESTION_CONDITION": "SCENE_DESCRIPTION",
                     "OBSERVATIONS": "Blue van visible.",
                     "COUNTEREVIDENCE": "None.",
-                    "SUPPORT": kappa_4,
+                    "SUPPORT": k_4,
                     "UNCERTAINTY": "Low.",
                 }
             return GenerationOutput(text=json.dumps(obj), finish_reason="eos")

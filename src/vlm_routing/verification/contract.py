@@ -1,4 +1,4 @@
-"""Stage-2 review prompt builder and strict contract parsers Pi_V, Pi_J (Equation C.6)."""
+"""Stage-2 review prompt builder and strict contract parsers U_v, U_j (Equation C.6)."""
 
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def parse_review_response(
     *,
     finish_reason: str = "eos",
 ) -> ContractParseResult:
-    """Deterministic zero-call contract parser Pi_V / Pi_J (Equation C.6).
+    """Deterministic zero-call contract parser U_v / U_j (Equation C.6).
 
     Validates exact field schema, non-empty string values, exact
     ``QUESTION_CONDITION`` match, end-of-sequence completion, and membership of

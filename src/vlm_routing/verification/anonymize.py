@@ -31,7 +31,7 @@ def anonymized_label_map(qa_id: str) -> dict[AnonymousLabel, ExpertId]:
 
 
 def expert_to_label(qa_id: str) -> dict[ExpertId, AnonymousLabel]:
-    """Inverse mapping {2B, 4B, 8B} -> {A, B, C} (kappa_m in Equation C.4)."""
+    """Inverse mapping {2B, 4B, 8B} -> {A, B, C} (k_m in Equation C.4)."""
     return {expert: cid for cid, expert in anonymized_label_map(qa_id).items()}
 
 
@@ -42,7 +42,7 @@ def build_eligible_candidates(
     *,
     input_form: QuestionForm | None = None,
 ) -> list[dict[str, Any]]:
-    """Construct the eligible anonymized candidate set K_elig(q) (Equation C.4).
+    """Construct the eligible anonymized candidate set K_q (Equation C.4).
 
     Labels are fixed via :func:`anonymized_label_map` *before* filtering so
     dropping an ineligible binary candidate never shifts surviving identifiers.

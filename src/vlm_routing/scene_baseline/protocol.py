@@ -1,4 +1,4 @@
-"""JSONv4 parsers Pi_A, Pi_U, Pi_E, bijection Psi, and formatters Fmt_A/U/F/R (Section 3.2)."""
+"""JSONv4 parsers U_a, U_u, U_e, bijection B, and formatters D_a/D_u/D_f/D_r (Section 3.2)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ _LEVEL_TO_EXPERT: dict[OrdinalLevel, ExpertId] = {
 
 @dataclass(frozen=True)
 class RoundRecord:
-    """Single scene-level debate round record rho_t = (z_t^alpha, z_t^beta, b_t^alpha, b_t^beta, u_t)."""
+    """Single scene-level debate round record h_t = (r_t^1, c_t^1, r_t^2, c_t^2, b_t^1, b_t^2, u_t)."""
 
     round_index: int
     alpha_safety: OrdinalLevel | None
@@ -35,7 +35,7 @@ class RoundRecord:
 
 
 def level_to_expert(expert_level: OrdinalLevel | None) -> ExpertId | None:
-    """Bijection Psi: {LOW, MEDIUM, HIGH, bot} -> {2B, 4B, 8B, bot} (Equation C.3)."""
+    """Bijection B: {LOW, MEDIUM, HIGH, bot} -> {2B, 4B, 8B, bot} (Equation C.3)."""
     if expert_level is None:
         return None
     return _LEVEL_TO_EXPERT[expert_level]
@@ -48,7 +48,7 @@ def parse_assessment_field(
     finish_reason: str = "eos",
     duplicate_policy: str = "reject_all",
 ) -> tuple[OrdinalLevel | None, dict[str, Any]]:
-    """Line-anchored case-insensitive key-value parser Pi_A for Safety / Complexity (Section 3.2)."""
+    """Line-anchored case-insensitive key-value parser U_a for Safety / Complexity (Section 3.2)."""
     if duplicate_policy not in {"reject_all", "consistent_identical_only"}:
         raise ValueError(f"Unknown duplicate_policy: {duplicate_policy!r}")
 
@@ -109,7 +109,7 @@ def parse_sufficiency_json(
     *,
     finish_reason: str = "eos",
 ) -> tuple[SufficiencyDecision | None, dict[str, Any]]:
-    """Strict JSON parser Pi_U for Judge sufficiency decision u_t (Equation C.2)."""
+    """Strict JSON parser U_u for Judge sufficiency decision u_t (Equation C.2)."""
     obj, code = _strict_json_object(text, {"decision", "basis_code"}, finish_reason)
     if obj is None:
         return None, {"status": "invalid", "code": code}
@@ -128,7 +128,7 @@ def parse_final_judgment(
     *,
     finish_reason: str = "eos",
 ) -> tuple[OrdinalLevel | None, dict[str, Any]]:
-    """Strict JSONv4 parser Pi_E for final Expert Level e_SC (Equation C.3 and Section 4.5.1)."""
+    """Strict JSONv4 parser U_e for final Expert Level u_e (Equation C.3 and Section 4.5.1)."""
     obj, code = _strict_json_object(
         text, {"final_safety", "final_complexity", "expert_level"}, finish_reason
     )
@@ -150,7 +150,7 @@ def parse_final_judgment(
 
 
 def format_agent_history(history: Sequence[RoundRecord]) -> str:
-    """Zero-call formatter Fmt_A: prior risk/complexity + first 160 chars per Agent argument."""
+    """Zero-call formatter D_a: prior risk/complexity + first 160 chars per Agent argument."""
     if not history:
         return "None (this is the first round)"
     lines = []
@@ -166,7 +166,7 @@ def format_agent_history(history: Sequence[RoundRecord]) -> str:
 
 
 def format_sufficiency_history(history: Sequence[RoundRecord]) -> str:
-    """Zero-call formatter Fmt_U: prior risk/complexity levels and sufficiency decisions."""
+    """Zero-call formatter D_u: prior risk/complexity levels and sufficiency decisions."""
     if not history:
         return "None (this is the first frame)"
     return "\n".join(
@@ -179,7 +179,7 @@ def format_sufficiency_history(history: Sequence[RoundRecord]) -> str:
 
 
 def format_final_history(history: Sequence[RoundRecord]) -> str:
-    """Zero-call formatter Fmt_F: safety levels, sufficiency, and first 100 chars per argument."""
+    """Zero-call formatter D_f: safety levels, sufficiency, and first 100 chars per argument."""
     return "\n".join(
         f"Frame {rec.round_index}: A1 Safety={rec.alpha_safety or 'UNKNOWN'}, "
         f"A2 Safety={rec.beta_safety or 'UNKNOWN'}, Judge={rec.sufficiency or 'UNKNOWN'}\n"
@@ -190,7 +190,7 @@ def format_final_history(history: Sequence[RoundRecord]) -> str:
 
 
 def format_routing_context(history: Sequence[RoundRecord]) -> str:
-    """Zero-call formatter Fmt_R(H): last min(|H|, 3) rounds, <=200 chars each from alpha then beta."""
+    """Zero-call formatter D_r(H): last min(|H|, 3) rounds, <=200 chars each from T_1 then T_2."""
     recent = history[-min(len(history), 3) :]
     chunks = []
     for rec in recent:

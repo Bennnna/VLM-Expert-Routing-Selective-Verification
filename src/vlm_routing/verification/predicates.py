@@ -25,17 +25,17 @@ def normalize_answer_prefix(answer: str) -> str:
 
 
 def nominal_phrase_predicate(answer_8b: str) -> bool:
-    """Zero-call lexical predicate NP(a_8) (Appendix B and Equation C.7)."""
+    """Zero-call lexical filter N(a_8) (Appendix B and Equation C.7)."""
     return FINITE_VERB_PATTERN.search(normalize_answer_prefix(answer_8b)) is None
 
 
 def existential_predicate(answer_4b: str) -> bool:
-    """Zero-call lexical predicate EX(a_4) (Appendix B and Equation C.8)."""
+    """Zero-call lexical filter X(a_4) (Appendix B and Equation C.8)."""
     return EXISTENTIAL_PATTERN.match(normalize_answer_prefix(answer_4b)) is not None
 
 
 def is_object_consideration_query(question: str) -> bool:
-    """Zero-call object-consideration indicator phi_obj(q) (Section 3.4)."""
+    """Zero-call object-consideration indicator f_c(q) (Section 3.4)."""
     q_lower = question.lower()
     return ("should consider" in q_lower) or (
         "necessary" in q_lower and "into account" in q_lower
@@ -49,7 +49,7 @@ def broad_gate_activated(
     *,
     input_form: QuestionForm | None = None,
 ) -> bool:
-    """Zero-call broad activation indicator G_B(q) (Equation C.5)."""
+    """Zero-call Broad Activation Rule G_b(q) (Equation C.5)."""
     form = input_form if input_form is not None else classify_question_form(question)
     if form == "binary":
         if not is_object_consideration_query(question):
@@ -67,7 +67,7 @@ def selective_gate_activated(
     *,
     input_form: QuestionForm | None = None,
 ) -> bool:
-    """Zero-call selective format-and-consensus activation gate G_S(q) (Equation C.7)."""
+    """Zero-call Format-and-Consensus Gate G_s(q) (Equation C.7)."""
     form = input_form if input_form is not None else classify_question_form(question)
     return (
         form == "open"
@@ -80,7 +80,7 @@ def reviewer_support_consensus(
     final_round_supports: Sequence[SelectionChoice],
     target_label: AnonymousLabel,
 ) -> bool:
-    """Zero-call reviewer-support operator SUP_pi(q, kappa_4) (Equation C.8)."""
+    """Zero-call unanimous support indicator f_u(p, q) for target label k_4 (Equation C.8)."""
     return bool(final_round_supports) and all(
         choice == target_label for choice in final_round_supports
     )
@@ -95,7 +95,7 @@ def selective_replacement_indicator(
     target_label: AnonymousLabel,
     eligible_labels: Collection[AnonymousLabel],
 ) -> bool:
-    """Selective replacement indicator R_pi(q) (Equation C.8)."""
+    """Selective replacement indicator f_a(p, q) (Equation C.8)."""
     return (
         gate_active
         and existential_predicate(answer_4b)

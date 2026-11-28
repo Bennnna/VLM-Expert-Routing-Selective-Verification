@@ -29,27 +29,27 @@ _DEFAULT_TEMPLATE_PATH = Path(__file__).resolve().parents[3] / "configs/prompts/
 
 
 def question_form_indicators(question: str) -> tuple[int, int, int]:
-    """Return zero-call deterministic indicators (phi_req(q), phi_bin(q), phi_open(q))."""
-    phi_req = int(REQUEST_PATTERN.match(question) is not None)
-    phi_bin = int(BINARY_PATTERN.match(question) is not None)
-    phi_open = int(OPEN_PATTERN.match(question) is not None)
-    return phi_req, phi_bin, phi_open
+    """Return zero-call deterministic indicators (f_r(q), f_b(q), f_o(q))."""
+    f_r = int(REQUEST_PATTERN.match(question) is not None)
+    f_b = int(BINARY_PATTERN.match(question) is not None)
+    f_o = int(OPEN_PATTERN.match(question) is not None)
+    return f_r, f_b, f_o
 
 
 def classify_question_form(question: str) -> QuestionForm:
-    """Zero-call question-form classifier F(q) in {open, binary} (Equation 2).
+    """Zero-call Question-Form Classifier F(q) in {open, binary} (Equation 2).
 
     Evaluates REQUEST first, BINARY second, and OPEN third from the first
     non-whitespace character ignoring case.
     """
-    phi_req, phi_bin, phi_open = question_form_indicators(question)
-    if phi_req == 1 or (phi_bin == 0 and phi_open == 1):
+    f_r, f_b, f_o = question_form_indicators(question)
+    if f_r == 1 or (f_b == 0 and f_o == 1):
         return "open"
     return "binary"
 
 
 def select_stage1_expert(question: str) -> ExpertId:
-    """Zero-call Stage-1 expert selector M_E(q) (Equation 2).
+    """Zero-call Stage-1 expert selector m_e(q) (Equation 2).
 
     Maps open-form questions to 2B and all other forms to 8B.
     """
@@ -77,9 +77,9 @@ def build_expert_prompt(
     *,
     template: str | None = None,
 ) -> str:
-    """Deterministic prompt constructor P(I_q, q, C, D) text payload (Equation 1).
+    """Deterministic prompt constructor P(x_q, q, C, h_d) text payload (Equation 1).
 
-    Under Context Decoupling, ``debate_observations`` is empty (D = empty set).
+    Under Context Decoupling, ``debate_observations`` is empty (h_d = empty set).
     """
     tpl = template if template is not None else load_expert_prompt_template()
     return tpl.format(

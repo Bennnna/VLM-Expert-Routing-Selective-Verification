@@ -10,8 +10,8 @@ Official reference implementation and offline audit archive for the manuscript:
 > Jiwoo Jung, Sungwoo Kim, Yipene Cedric Francois Bassole, and Yunsick Sung
 
 This repository provides:
-1. **Complete, typed reference implementations** of every mathematical operator in Section 3 and Appendix C (`F(q)`, `M_E(q)`, Context Decoupling `P(I_q, q, C, D)`, SHA-256 anonymization `kappa_m`, `256x256` coordinate patch cropping, `NP`/`EX` lexical predicates, Stage-2 parameterized review operator `Rev_pi`, and the fixed-horizon `JSONv4` scene-level debate baseline).
-2. **Exact analytical modules** for Proposition 1 call-budget schedules (`sigma_full`, `sigma_lazy`, `sigma_short`, output-equivalent lower bound), Equation (5) retrospective gain–loss decomposition, Equation (C.10) Fréchet bounds, and Proposition 2 cost-adjusted utility (`v_{pi,sigma}`) and Clopper–Pearson disagreement bounds.
+1. **Complete, typed reference implementations** of every mathematical operator in Section 3 and Appendix C (`F(q)`, `m_e(q)`, Context Decoupling `P(x_q, q, C, h_d)`, SHA-256 anonymization `k_m`, `256x256` coordinate patch cropping, `N`/`X` lexical filters, Stage-2 parameterized review operator `O_p`, and the fixed-horizon `JSONv4` scene-level debate baseline).
+2. **Exact analytical modules** for Proposition 1 call-budget schedules (`w_f`, `w_l`, `w_s`, output-equivalent lower bound over `W_p`), Equation (5) retrospective gain–loss decomposition, Equation (C.10) Fréchet bounds, and Proposition 2 cost-adjusted utility (`v(p, w)`) and Clopper–Pearson disagreement bounds (`z_bar_k`).
 3. **Offline 40-log (14,650 QA) audit archive (`artifacts/Supplementary_File_S1.zip`, 2.1 MB)** containing all 50 disjoint physical-log identifiers, exact prompt templates, SHA-256 candidate prompt digests, anonymized Stage-2 review calls, gate decisions, and per-question scores so reviewers and readers can **independently verify Tables 1, 2, 3, 4, 5 and Propositions 1–2 on a CPU laptop in seconds** without GPU hardware or proprietary weights.
 
 ---
@@ -59,9 +59,9 @@ All values below are reproduced directly by `vlm-routing verify-s1` and `vlm-rou
 | Exchange 2 + Gate (exploratory) | **0.5757** | **0.7684** | 0.7554 | 38 |
 | Single + Gate (diagnostic control) | 0.5754 | **0.7684** | 0.7554 | 35 |
 
-- **Proposition 1 (Exchange 2, `d_pi = 5`)**: `sigma_full = 44,745`, `sigma_lazy = 18,520`, `sigma_short = 18,475` (exact output-equivalent minimum over `Sigma_eq(pi)`), vs. `E_4`-first `21,062` calls (saving 2,587 candidate calls and 45 review calls).
+- **Proposition 1 (Exchange 2, `d_p = 5`)**: `n(w_f) = 44,745`, `n(w_l) = 18,520`, `n(w_s) = 18,475` (exact output-equivalent minimum over `W_p`), vs. `E_4`-first `21,062` calls (saving 2,587 candidate calls and 45 review calls).
 - **Table 3 (5-fold physical-log-disjoint CV)**: 5-fold CV Ridge achieves `0.5757` Open SPICE, `0.7563` Binary Prefix, and `0.7462` ROUGE-L (`5,707 / 1,578 / 7,365`), trailing Stage-1 by `+0.0121` `[0.0088, 0.0152]` on Binary Prefix and `+0.0094` `[0.0068, 0.0119]` on ROUGE-L.
-- **Controlled 117-question subset (39 scenes)**: Removing multi-agent routing transcripts under fixed selections increased Open SPICE from `0.3629` to `0.4411` (`+0.0782`), preventing transcript-induced degradation relative to standalone Fixed 4B (`0.4355`), while broad Exchange 2 reduced Open SPICE from `0.5676` to `0.4108`.
+- **Controlled 117-question subset (39 scenes)**: Removing multi-agent routing arguments under fixed selections increased Open SPICE from `0.3629` to `0.4411` (`+0.0782`), preventing argument-induced degradation relative to standalone Fixed 4B (`0.4355`), while broad Exchange 2 reduced Open SPICE from `0.5676` to `0.4108`.
 
 ---
 
@@ -69,14 +69,14 @@ All values below are reproduced directly by `vlm-routing verify-s1` and `vlm-rou
 
 | Manuscript Section / Equation | Implementation Module |
 |---|---|
-| §3.1, §3.3, Eqs. (1)–(2): `F(q)`, `M_E(q)`, `P(I_q, q, C, D)`, `L(a_m)` | `src/vlm_routing/routing/stage1.py` |
-| §3.2, Eqs. (C.1)–(C.3), §4.5.1: `JSONv4` parsers `Pi_A/U/E`, `Psi`, `Fmt_A/U/F/R`, scene-level runner | `src/vlm_routing/scene_baseline/protocol.py`, `runner.py` |
-| §3.4, Eq. (C.4): SHA-256 anonymization `kappa_m`, eligible pool `I(q)`, `K_elig(q)` | `src/vlm_routing/verification/anonymize.py` |
+| §3.1, §3.3, Eqs. (1)–(2): `F(q)`, `m_e(q)`, `P(x_q, q, C, h_d)`, `L(a_m)` | `src/vlm_routing/routing/stage1.py` |
+| §3.2, Eqs. (C.1)–(C.3), §4.5.1: `JSONv4` parsers `U_a/U_u/U_e`, `B`, formatters `D_a/D_u/D_f/D_r`, scene-level runner | `src/vlm_routing/scene_baseline/protocol.py`, `runner.py` |
+| §3.4, Eq. (C.4): SHA-256 anonymization `k_m`, eligible pool `I_q`, `K_q` | `src/vlm_routing/verification/anonymize.py` |
 | §3.4: Zero-call `256x256` coordinate patch cropper with black padding | `src/vlm_routing/verification/patch.py` |
-| §3.4, Eqs. (C.5), (C.7)–(C.8): `phi_obj`, `NP`, `EX`, `G_B`, `G_S`, `SUP_pi`, `R_pi` | `src/vlm_routing/verification/predicates.py` |
-| §3.4, Eqs. (3), (C.6): Prompt builder, contract parsers `Pi_V`/`Pi_J`, `Rev_pi`, 11-call shared runner | `src/vlm_routing/verification/contract.py`, `engine.py` |
-| §3.4.1 Prop. 1, Eqs. (4), (C.9): Call budgets & output-equivalent lower bound | `src/vlm_routing/routing/schedules.py` |
-| §3.4.1 Eq. (5), Eq. (C.10), Prop. 2 Eq. (6): Score decomposition, Fréchet, `v_{pi,sigma}`, Clopper–Pearson | `src/vlm_routing/evaluation/analytics.py` |
+| §3.4, Eqs. (C.5), (C.7)–(C.8): `f_c(q)`, `N(a_8)`, `X(a_4)`, `G_b`, `G_s`, `f_u`, `f_a` | `src/vlm_routing/verification/predicates.py` |
+| §3.4, Eqs. (3), (C.6): Prompt builder, contract parsers `U_v`/`U_j`, `O_p`, 11-call shared runner | `src/vlm_routing/verification/contract.py`, `engine.py` |
+| §3.4.1 Prop. 1, Eqs. (4), (C.9): Call budgets `n(w_f)`, `n(w_l)`, `n(w_s)` & output-equivalent lower bound over `W_p` | `src/vlm_routing/routing/schedules.py` |
+| §3.4.1 Eq. (5), Eq. (C.10), Prop. 2 Eq. (6): Score decomposition, Fréchet (`l_p`, `g_p`), `v(p, w)`, Clopper–Pearson (`z_bar_k`) | `src/vlm_routing/evaluation/analytics.py` |
 | §4.2 Table 3: Uniform random, 1-NN TF-IDF, 5-fold Form Classifier, 5-fold CV Ridge | `src/vlm_routing/baselines/routers.py` |
 | §4.5.4 & §4.5.6: Image-intervention controls (`blank`, `shuffled`) & 5 rewording templates | `src/vlm_routing/evaluation/interventions.py` |
 | §4.1–4.6: Offline S1 40-log auditor, ROUGE-L/SPICE wrappers & paired physical-log bootstrap | `src/vlm_routing/evaluation/audit_s1.py`, `metrics.py` |

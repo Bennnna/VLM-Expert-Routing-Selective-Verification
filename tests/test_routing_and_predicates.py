@@ -1,4 +1,4 @@
-"""Unit tests for Stage-1 routing F(q), M_E(q), P(), and Stage-2 lexical predicates."""
+"""Unit tests for Stage-1 routing F(q), m_e(q), P(), and Stage-2 lexical filters N/X."""
 
 from __future__ import annotations
 

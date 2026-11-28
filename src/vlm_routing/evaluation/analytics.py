@@ -32,7 +32,7 @@ def decompose_score_change(
 ) -> ScoreDecomposition:
     """Compute exact Equation (5) gain-loss decomposition including empty gain/loss sets."""
     if n_stratum <= 0:
-        raise ValueError("n_stratum (N_str) must be strictly positive.")
+        raise ValueError("n_stratum (n_s) must be strictly positive.")
 
     gains = [d for d in deltas_accepted if d > tol]
     losses = [-d for d in deltas_accepted if d < -tol]
@@ -70,7 +70,7 @@ def decompose_score_change(
 
 @dataclass(frozen=True)
 class FrechetBounds:
-    """Fréchet conjunction bounds on Omega_-(pi) and Omega_+(pi) (Equation C.10)."""
+    """Fréchet conjunction bounds on l_p and g_p (Equation C.10)."""
 
     omega_minus_lower: float
     omega_minus_upper: float
@@ -101,7 +101,7 @@ def frechet_conjunction_bounds(
 
 
 def cost_adjusted_utility(mean_score: float, mean_calls_per_query: float, lam: float) -> float:
-    """Expected cost-adjusted utility v_{pi,sigma} = E[S(A_pi, y)] - lambda * E[C_{pi,sigma}]."""
+    """Expected cost-adjusted utility v(p, w) = E[s(a_p(q), y)] - lambda * E[n(p, w)]."""
     if lam <= 0.0:
         raise ValueError("Per-call utility cost lambda must be strictly positive.")
     return mean_score - lam * mean_calls_per_query
@@ -115,25 +115,25 @@ def utility_difference_prop2(
     d_2: int,
     lam: float,
 ) -> float:
-    """Proposition 2 Equation (6): v_2 - v_1 = p_g * (Delta_net - lambda * (d_2 - d_1))."""
+    """Proposition 2 Equation (6): v_2 - v_1 = z_g * (s_bar_d - lambda * (d_2 - d_1))."""
     if not (0.0 < p_g <= 1.0):
-        raise ValueError("Executed-review probability p_g must be in (0, 1].")
+        raise ValueError("Executed-review probability z_g (p_g) must be in (0, 1].")
     if lam <= 0.0:
         raise ValueError("Per-call utility cost lambda must be strictly positive.")
     return p_g * (delta_net - lam * (d_2 - d_1))
 
 
 def clopper_pearson_zero_upper(k: int, delta: float = 0.05) -> float:
-    """Exact one-sided Clopper-Pearson upper limit eta_bar_k = 1 - delta^(1/k) at X = 0 (Prop. 2)."""
+    """Exact one-sided Clopper-Pearson upper limit z_bar_k = 1 - delta^(1/n_k) at n_x = 0 (Prop. 2)."""
     if k < 1:
-        raise ValueError("Sample size k must be at least 1.")
+        raise ValueError("Sample size n_k must be at least 1.")
     if not (0.0 < delta < 1.0):
         raise ValueError("Significance level delta must lie in (0, 1).")
     return 1.0 - (delta ** (1.0 / k))
 
 
 def min_zero_disagreement_samples(eta_0: float, delta: float = 0.05) -> int:
-    """Minimum integer k >= ceil(ln(1/delta) / ln(1/(1 - eta_0))) ensuring eta_bar_k <= eta_0."""
+    """Minimum integer n_k >= ceil(ln(1/delta) / ln(1/(1 - z_u))) ensuring z_bar_k <= z_u."""
     if not (0.0 < eta_0 < 1.0) or not (0.0 < delta < 1.0):
-        raise ValueError("eta_0 and delta must lie in (0, 1).")
+        raise ValueError("Target bound z_u and delta must lie in (0, 1).")
     return math.ceil(math.log(1.0 / delta) / math.log(1.0 / (1.0 - eta_0)))

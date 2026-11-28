@@ -24,12 +24,12 @@ from vlm_routing.types import ExpertId, OrdinalLevel, QueryItem
 
 
 class SceneRoutingError(RuntimeError):
-    """Raised when final Judge selection yields m_SC = bot (no default or retry)."""
+    """Raised when final Judge selection yields m_s = bot (no default or retry)."""
 
 
 @dataclass(frozen=True)
 class SceneRoutingResult:
-    """Output of a valid fixed-horizon scene-level debate run (5 * tau_max + 1 + n calls)."""
+    """Output of a valid fixed-horizon scene-level debate run (5 * tau + 1 + n_q calls)."""
 
     selected_level: OrdinalLevel
     selected_expert: ExpertId
@@ -52,13 +52,13 @@ def run_scene_level_debate(
 ) -> SceneRoutingResult:
     """Execute the fixed-horizon scene-level debate baseline (Equations C.1–C.3 and Eq. 1).
 
-    Executes exactly ``rounds`` debate iterations without early stopping, then
-    one final Judge call. If ``Pi_E`` fails (``m_SC = bot``), raises
+    Executes exactly ``rounds`` (tau) debate iterations without early stopping, then
+    one final Judge call. If ``U_e`` fails (``m_s = bot``), raises
     :class:`SceneRoutingError` immediately without invoking any answer expert
     or substituting a default model (Section 3.2 and Section 4.5.1).
     """
     if rounds < 1:
-        raise ValueError("rounds (tau_max) must be at least 1.")
+        raise ValueError("rounds (tau) must be at least 1.")
 
     q_block = "\n".join(f"- [{q.category.upper()}] {q.question}" for q in questions)
     history: list[RoundRecord] = []
@@ -133,7 +133,7 @@ def run_scene_level_debate(
     selected_expert = level_to_expert(selected_level)
     if selected_level is None or selected_expert is None:
         raise SceneRoutingError(
-            f"Invalid final scene-level expert selection (m_SC=bot): {diag['code']}"
+            f"Invalid final scene-level expert selection (m_s=bot): {diag['code']}"
         )
 
     debate_text = format_routing_context(history) if couple_context else ""
