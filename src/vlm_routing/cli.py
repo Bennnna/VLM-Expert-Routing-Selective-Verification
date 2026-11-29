@@ -135,8 +135,8 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
 
     p1 = report.proposition1_exchange2
     print(
-        f"\nProposition 1 (Exchange 2, d_p=5): d_t(w_f)={p1.c_full:,}, d_t(w_l)={p1.c_lazy:,}, "
-        f"d_t(w_s)={p1.c_short:,} (optimal={p1.short_is_optimal}), E4-first={p1.c_e4_first:,} "
+        f"\nProposition 1 (Exchange 2, d_p=5): d_t(w_f)={p1.d_full:,}, d_t(w_l)={p1.d_lazy:,}, "
+        f"d_t(w_s)={p1.d_short:,} (optimal={p1.short_is_optimal}), E4-first={p1.d_e4_first:,} "
         f"(saves {p1.savings_probe_order:,} probe calls, {p1.savings_lazy_to_short} review calls)"
     )
     print(
@@ -162,10 +162,10 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
             review_calls_per_item=POLICIES[pol].review_calls,
         )
         u_short = 1000.0 * cost_adjusted_utility(
-            float(report.policy_metrics[pol]["rouge_l"]), b.c_short / n_q, lam
+            float(report.policy_metrics[pol]["rouge_l"]), b.d_short / n_q, lam
         )
         u_full = 1000.0 * cost_adjusted_utility(
-            float(report.policy_metrics[pol]["rouge_l"]), b.c_full / n_q, lam
+            float(report.policy_metrics[pol]["rouge_l"]), b.d_full / n_q, lam
         )
         print(f"  {pol:12s} : short={u_short:.4f} | full={u_full:.4f}")
     return 0

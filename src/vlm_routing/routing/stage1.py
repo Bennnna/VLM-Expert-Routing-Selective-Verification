@@ -1,4 +1,4 @@
-"""Stage-1 Question-Granular Allocation and Context Decoupling prompt builder (Equations 1–2)."""
+"""Stage-1 Question-Granular Allocation and Context Decoupling prompt builder (Section 3.2 and Equation (1))."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from vlm_routing.types import BinaryLabel, ExpertId, QuestionForm
 
-# Ordered case-insensitive regular expressions matching Appendix B and Equation (2).
+# Ordered case-insensitive regular expressions matching Appendix B and Equation (1).
 REQUEST_PATTERN: re.Pattern[str] = re.compile(
     r"^\s*(?:can|could|would|will)\s+you\s+(?:describe|explain|tell|list|identify|name)\b",
     re.IGNORECASE,
@@ -37,7 +37,7 @@ def question_form_indicators(question: str) -> tuple[int, int, int]:
 
 
 def classify_question_form(question: str) -> QuestionForm:
-    """Zero-call Question-Form Classifier F(q) in {open, binary} (Equation 2).
+    """Zero-call Question-Form Classifier F(q) in {open, binary} (Equation (1)).
 
     Evaluates REQUEST first, BINARY second, and OPEN third from the first
     non-whitespace character ignoring case.
@@ -49,7 +49,7 @@ def classify_question_form(question: str) -> QuestionForm:
 
 
 def select_stage1_expert(question: str) -> ExpertId:
-    """Zero-call Stage-1 expert selector m_e(q) (Equation 2).
+    """Zero-call Stage-1 expert selector m_e(q) (Equation (1)).
 
     Maps open-form questions to 2B and all other forms to 8B.
     """
@@ -57,7 +57,7 @@ def select_stage1_expert(question: str) -> ExpertId:
 
 
 def parse_binary_label(answer: str) -> BinaryLabel | None:
-    """Zero-call initial Yes/No parser L(a_m) in {Yes, No, None} (Section 3.3)."""
+    """Zero-call initial Yes/No parser L(a_m) in {Yes, No, None} (Appendix C.1)."""
     match = LABEL_PATTERN.match(answer)
     if match is None:
         return None
@@ -77,7 +77,7 @@ def build_expert_prompt(
     *,
     template: str | None = None,
 ) -> str:
-    """Deterministic prompt constructor P(x_q, q, C, h_d) text payload (Equation 1).
+    """Deterministic prompt constructor P(x_q, q, C, h_d) text payload (Section 3.2).
 
     Under Context Decoupling, ``debate_observations`` is empty (h_d = empty set).
     """

@@ -32,8 +32,8 @@ Exact HuggingFace repositories and immutable commit revisions are recorded in `c
 |---|---|---|---|
 | Expert 2B | `Qwen/Qwen3-VL-2B-Instruct` | `89644892e4d85e24eaac8bacfd4f463576704203` | FP16 greedy, `max_new_tokens=256` |
 | Expert 4B | `Qwen/Qwen3-VL-4B-Instruct` | `ebb281ec70b05090aa6165b016eac8ec08e71b17` | FP16 greedy, `max_new_tokens=256` |
-| Expert 8B & Stage-2 Reviewer/Judge | `Qwen/Qwen3-VL-8B-Instruct` | `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b` | FP16 greedy (`256` cand / `384` Actor / `256` Judge) |
-| Scene-Level Agent α & Judge γ | `llava-hf/llava-v1.6-vicuna-7b-hf` | `c916e6cdcd760b4cecd1dd4907f84ac649f93b23` | FP16 greedy |
+| Expert 8B, Scene-Level Agent $A_2$, & Stage-2 Agent/Judge | `Qwen/Qwen3-VL-8B-Instruct` | `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b` | FP16 greedy (`256` cand / `384` Agent / `256` Judge) |
+| Scene-Level Agent $A_1$ & Judge $J$ | `llava-hf/llava-v1.6-vicuna-7b-hf` | `c916e6cdcd760b4cecd1dd4907f84ac649f93b23` | FP16 greedy |
 
 ## 4. Supplementary File S1 Contents (`artifacts/Supplementary_File_S1.zip`)
 

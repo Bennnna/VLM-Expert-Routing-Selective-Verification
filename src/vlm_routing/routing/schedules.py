@@ -1,4 +1,4 @@
-"""Proposition 1 call budgets and output-equivalent lower bound (Equations 4 and C.9)."""
+"""Proposition 1 call budgets and output-equivalent lower bound (Equations (2) and (C.9))."""
 
 from __future__ import annotations
 
@@ -16,31 +16,31 @@ class ScheduleBudgets:
     n_ex_distinct: int
     n_a_ex_distinct: int
     review_calls_per_item: int
-    c_full: int
-    c_lazy: int
-    c_short: int
-    c_e4_first: int
-    c_lower_bound: int
+    d_full: int
+    d_lazy: int
+    d_short: int
+    d_e4_first: int
+    d_lower_bound: int
 
     @property
     def savings_full_to_lazy(self) -> int:
         """d_t(w_f) - d_t(w_l) = 2n - n_c - |A_s| (Equation C.9)."""
-        return self.c_full - self.c_lazy
+        return self.d_full - self.d_lazy
 
     @property
     def savings_lazy_to_short(self) -> int:
         """d_t(w_l) - d_t(w_s) = d_p * (|A_s| - |A_e|) (Equation C.9)."""
-        return self.c_lazy - self.c_short
+        return self.d_lazy - self.d_short
 
     @property
     def savings_probe_order(self) -> int:
         """Candidate calls saved by probing E_8 before E_4 rather than E_4 before E_8."""
-        return self.c_e4_first - self.c_short
+        return self.d_e4_first - self.d_short
 
     @property
     def short_is_optimal(self) -> bool:
         """True iff w_s achieves the universal output-equivalent lower bound over W_p."""
-        return self.c_short == self.c_lower_bound
+        return self.d_short == self.d_lower_bound
 
 
 def compute_schedule_budgets(
@@ -53,7 +53,7 @@ def compute_schedule_budgets(
     review_calls_per_item: int,
     n_a_ex_distinct: int | None = None,
 ) -> ScheduleBudgets:
-    """Compute exact Proposition 1 call budgets and output-equivalent lower bound (Equation 4).
+    """Compute exact Proposition 1 call budgets and output-equivalent lower bound (Equation (2)).
 
     Parameters
     ----------
@@ -81,11 +81,11 @@ def compute_schedule_budgets(
         raise ValueError("review_calls_per_item must be non-negative.")
 
     d_p = review_calls_per_item
-    c_full = 3 * n_total + d_p * n_selective
-    c_lazy = n_total + n_icl + (1 + d_p) * n_selective
-    c_short = n_total + n_icl + n_selective + d_p * n_existential
-    c_e4_first = n_total + n_icl + n_ex_distinct + d_p * a_ex_neq
-    c_lower_bound = n_total + n_icl + min(n_selective, n_ex_distinct) + d_p * a_ex_neq
+    d_full = 3 * n_total + d_p * n_selective
+    d_lazy = n_total + n_icl + (1 + d_p) * n_selective
+    d_short = n_total + n_icl + n_selective + d_p * n_existential
+    d_e4_first = n_total + n_icl + n_ex_distinct + d_p * a_ex_neq
+    d_lower_bound = n_total + n_icl + min(n_selective, n_ex_distinct) + d_p * a_ex_neq
 
     return ScheduleBudgets(
         n_total=n_total,
@@ -95,9 +95,9 @@ def compute_schedule_budgets(
         n_ex_distinct=n_ex_distinct,
         n_a_ex_distinct=a_ex_neq,
         review_calls_per_item=d_p,
-        c_full=c_full,
-        c_lazy=c_lazy,
-        c_short=c_short,
-        c_e4_first=c_e4_first,
-        c_lower_bound=c_lower_bound,
+        d_full=d_full,
+        d_lazy=d_lazy,
+        d_short=d_short,
+        d_e4_first=d_e4_first,
+        d_lower_bound=d_lower_bound,
     )

@@ -86,7 +86,7 @@ class TestSceneBaseline(unittest.TestCase):
                     run_scene_level_debate(image=img, questions=questions, backend=backend, rounds=3)
                 self.assertEqual(len(backend.call_log), 16)
 
-    def test_valid_scene_level_run_completes_5k_plus_1_plus_n_calls(self) -> None:
+    def test_valid_scene_level_run_completes_5tau_plus_1_plus_n_calls(self) -> None:
         questions = [
             QueryItem(qa_id="q1", question="What are objects ahead?", category="perception"),
             QueryItem(qa_id="q2", question="Is <c1,CAM_FRONT,10,10> a sign?", category="prediction"),

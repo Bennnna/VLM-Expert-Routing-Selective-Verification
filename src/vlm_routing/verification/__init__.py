@@ -9,7 +9,7 @@ from vlm_routing.verification.anonymize import (
     expert_to_label,
 )
 from vlm_routing.verification.contract import (
-    ACTOR_FIELDS,
+    AGENT_FIELDS,
     JUDGE_FIELDS,
     build_review_prompt,
     parse_review_response,
@@ -37,7 +37,7 @@ from vlm_routing.verification.predicates import (
 )
 
 __all__ = [
-    "ACTOR_FIELDS",
+    "AGENT_FIELDS",
     "ANONYMOUS_LABELS",
     "CoordinateTag",
     "JUDGE_FIELDS",

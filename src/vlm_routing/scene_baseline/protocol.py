@@ -25,12 +25,12 @@ class RoundRecord:
     """Single scene-level debate round record h_t = (r_t^1, c_t^1, r_t^2, c_t^2, b_t^1, b_t^2, u_t)."""
 
     round_index: int
-    alpha_safety: OrdinalLevel | None
-    alpha_complexity: OrdinalLevel | None
-    beta_safety: OrdinalLevel | None
-    beta_complexity: OrdinalLevel | None
-    alpha_argument: str
-    beta_argument: str
+    agent1_safety: OrdinalLevel | None
+    agent1_complexity: OrdinalLevel | None
+    agent2_safety: OrdinalLevel | None
+    agent2_complexity: OrdinalLevel | None
+    agent1_argument: str
+    agent2_argument: str
     sufficiency: SufficiencyDecision | None
 
 
@@ -157,10 +157,10 @@ def format_agent_history(history: Sequence[RoundRecord]) -> str:
     for rec in history:
         lines.append(
             f"Round {rec.round_index}: "
-            f"A1={rec.alpha_safety or 'UNKNOWN'}/{rec.alpha_complexity or 'UNKNOWN'} "
-            f"({rec.alpha_argument[:160]}), "
-            f"A2={rec.beta_safety or 'UNKNOWN'}/{rec.beta_complexity or 'UNKNOWN'} "
-            f"({rec.beta_argument[:160]})"
+            f"A1={rec.agent1_safety or 'UNKNOWN'}/{rec.agent1_complexity or 'UNKNOWN'} "
+            f"({rec.agent1_argument[:160]}), "
+            f"A2={rec.agent2_safety or 'UNKNOWN'}/{rec.agent2_complexity or 'UNKNOWN'} "
+            f"({rec.agent2_argument[:160]})"
         )
     return "\n".join(lines)
 
@@ -171,8 +171,8 @@ def format_sufficiency_history(history: Sequence[RoundRecord]) -> str:
         return "None (this is the first frame)"
     return "\n".join(
         f"Frame {rec.round_index}: "
-        f"A1={rec.alpha_safety or 'UNKNOWN'}/{rec.alpha_complexity or 'UNKNOWN'}, "
-        f"A2={rec.beta_safety or 'UNKNOWN'}/{rec.beta_complexity or 'UNKNOWN'}, "
+        f"A1={rec.agent1_safety or 'UNKNOWN'}/{rec.agent1_complexity or 'UNKNOWN'}, "
+        f"A2={rec.agent2_safety or 'UNKNOWN'}/{rec.agent2_complexity or 'UNKNOWN'}, "
         f"Suff={rec.sufficiency or 'UNKNOWN'}"
         for rec in history
     )
@@ -181,10 +181,10 @@ def format_sufficiency_history(history: Sequence[RoundRecord]) -> str:
 def format_final_history(history: Sequence[RoundRecord]) -> str:
     """Zero-call formatter D_f: safety levels, sufficiency, and first 100 chars per argument."""
     return "\n".join(
-        f"Frame {rec.round_index}: A1 Safety={rec.alpha_safety or 'UNKNOWN'}, "
-        f"A2 Safety={rec.beta_safety or 'UNKNOWN'}, Judge={rec.sufficiency or 'UNKNOWN'}\n"
-        f"  A1: {rec.alpha_argument[:100]}\n"
-        f"  A2: {rec.beta_argument[:100]}"
+        f"Frame {rec.round_index}: A1 Safety={rec.agent1_safety or 'UNKNOWN'}, "
+        f"A2 Safety={rec.agent2_safety or 'UNKNOWN'}, Judge={rec.sufficiency or 'UNKNOWN'}\n"
+        f"  A1: {rec.agent1_argument[:100]}\n"
+        f"  A2: {rec.agent2_argument[:100]}"
         for rec in history
     )
 
@@ -195,7 +195,7 @@ def format_routing_context(history: Sequence[RoundRecord]) -> str:
     chunks = []
     for rec in recent:
         chunks.append(
-            f"[Round {rec.round_index}] Agent A: {rec.alpha_argument[:200]}\n"
-            f"[Round {rec.round_index}] Agent B: {rec.beta_argument[:200]}"
+            f"[Round {rec.round_index}] Agent A: {rec.agent1_argument[:200]}\n"
+            f"[Round {rec.round_index}] Agent B: {rec.agent2_argument[:200]}"
         )
     return "\n".join(chunks)

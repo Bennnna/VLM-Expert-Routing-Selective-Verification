@@ -25,11 +25,11 @@ class TestPropositionsAndAnalytics(unittest.TestCase):
             n_ex_distinct=2746,
             review_calls_per_item=5,
         )
-        self.assertEqual(b40.c_full, 44745)
-        self.assertEqual(b40.c_lazy, 18520)
-        self.assertEqual(b40.c_short, 18475)
-        self.assertEqual(b40.c_e4_first, 21062)
-        self.assertEqual(b40.c_lower_bound, 18475)
+        self.assertEqual(b40.d_full, 44745)
+        self.assertEqual(b40.d_lazy, 18520)
+        self.assertEqual(b40.d_short, 18475)
+        self.assertEqual(b40.d_e4_first, 21062)
+        self.assertEqual(b40.d_lower_bound, 18475)
         self.assertTrue(b40.short_is_optimal)
         self.assertEqual(b40.savings_lazy_to_short, 45)
         self.assertEqual(b40.savings_probe_order, 2587)
@@ -42,11 +42,11 @@ class TestPropositionsAndAnalytics(unittest.TestCase):
             n_ex_distinct=35,
             review_calls_per_item=5,
         )
-        self.assertEqual(b117.c_full, 371)
-        self.assertEqual(b117.c_lazy, 180)
-        self.assertEqual(b117.c_short, 180)
+        self.assertEqual(b117.d_full, 371)
+        self.assertEqual(b117.d_lazy, 180)
+        self.assertEqual(b117.d_short, 180)
 
-    def test_equation5_decomposition_edge_cases(self) -> None:
+    def test_equation3_decomposition_edge_cases(self) -> None:
         empty = decompose_score_change([0.0, 0.0], n_stratum=100)
         self.assertEqual(empty.n_non_neutral, 0)
         self.assertIsNone(empty.precision)
@@ -56,21 +56,25 @@ class TestPropositionsAndAnalytics(unittest.TestCase):
         gain_only = decompose_score_change([0.1714, 0.1385], n_stratum=40)
         self.assertEqual(gain_only.precision, 1.0)
         self.assertEqual(gain_only.break_even_threshold, 0.0)
+        self.assertAlmostEqual(gain_only.s_plus, 0.1714 + 0.1385, places=10)
+        self.assertAlmostEqual(gain_only.s_bar_plus, (0.1714 + 0.1385) / 2, places=10)
         self.assertAlmostEqual(gain_only.mean_delta, (0.1714 + 0.1385) / 40, places=10)
 
         loss_only = decompose_score_change([-0.2, -0.1], n_stratum=40)
         self.assertEqual(loss_only.precision, 0.0)
         self.assertEqual(loss_only.break_even_threshold, 1.0)
+        self.assertAlmostEqual(loss_only.s_minus, 0.3, places=10)
+        self.assertAlmostEqual(loss_only.s_bar_minus, 0.15, places=10)
         self.assertAlmostEqual(loss_only.mean_delta, -0.3 / 40, places=10)
 
     def test_frechet_and_proposition2_bounds(self) -> None:
         fb = frechet_conjunction_bounds([0.6, 0.4, 0.3], [0.9, 0.85, 0.8])
-        self.assertEqual(fb.omega_minus_lower, 0.0)
-        self.assertAlmostEqual(fb.omega_minus_upper, 0.3, places=10)
-        self.assertAlmostEqual(fb.omega_plus_lower, 0.55, places=10)
-        self.assertAlmostEqual(fb.omega_plus_upper, 0.8, places=10)
+        self.assertEqual(fb.l_lower, 0.0)
+        self.assertAlmostEqual(fb.l_upper, 0.3, places=10)
+        self.assertAlmostEqual(fb.g_lower, 0.55, places=10)
+        self.assertAlmostEqual(fb.g_upper, 0.8, places=10)
 
-        diff = utility_difference_prop2(p_g=150 / 14650, delta_net=0.0, d_1=3, d_2=5, lam=0.001)
+        diff = utility_difference_prop2(z_g=150 / 14650, s_bar_d=0.0, d_1=3, d_2=5, lam=0.001)
         self.assertLess(diff, 0.0)
 
         self.assertEqual(min_zero_disagreement_samples(0.10, 0.05), 29)

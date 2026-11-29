@@ -1,4 +1,4 @@
-"""Parameterized Stage-2 review operator O_p and shared-call runner (Equations 3, C.6, C.8)."""
+"""Parameterized Stage-2 review operator O_p and shared-call runner (Equations (C.5)–(C.8))."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ from vlm_routing.verification.predicates import (
     selective_replacement_indicator,
 )
 
-ACTOR_MAX_TOKENS = 384
+AGENT_MAX_TOKENS = 384
 JUDGE_MAX_TOKENS = 256
 
 
@@ -91,7 +91,7 @@ def _invoke_reviewer_call(
         prior_proposals=history,
         input_form=form,
     )
-    limit = JUDGE_MAX_TOKENS if role == "JUDGE" else ACTOR_MAX_TOKENS
+    limit = JUDGE_MAX_TOKENS if role == "JUDGE" else AGENT_MAX_TOKENS
     t0 = time.perf_counter()
     output = backend.generate(reviewer_model, images, prompt_text, max_new_tokens=limit)
     elapsed = time.perf_counter() - t0
@@ -124,13 +124,13 @@ def execute_review_policy(
     mode: str = "selective",
     short_circuit_existential: bool = True,
 ) -> PolicyExecutionResult:
-    """Execute Stage-2 operator O_p for one policy p on one query (Equations 3 and C.6–C.8).
+    """Execute Stage-2 operator O_p for one policy p on one query (Equations (C.5)–(C.8)).
 
     Parameters
     ----------
     mode:
-        ``"selective"`` for Format-and-Consensus Gate G_s + f_a (Equation 3),
-        or ``"broad"`` for Broad Activation Rule G_b + a_b(p, q) (Equation C.6).
+        ``"selective"`` for Format-and-Consensus Gate G_s + f_a (Equations (C.7)–(C.8)),
+        or ``"broad"`` for Broad Activation Rule G_b + a_b(p, q) (Equations (C.5)–(C.6)).
     short_circuit_existential:
         When True under ``mode="selective"``, implements Proposition 1 schedule
         ``w_s`` by omitting review when ``X(a_4) = 0``.
@@ -183,7 +183,7 @@ def execute_review_policy(
     allowed_labels: list[AnonymousLabel] = [entry["candidate"] for entry in eligible]
 
     round_records: dict[int, dict[str, ReviewCallRecord]] = {}
-    ordered_actor_calls: list[ReviewCallRecord] = []
+    ordered_agent_calls: list[ReviewCallRecord] = []
 
     for round_idx in range(1, policy.rounds + 1):
         round_records[round_idx] = {}
@@ -211,9 +211,9 @@ def execute_review_policy(
                 history=history,
             )
             round_records[round_idx][role] = rec
-            ordered_actor_calls.append(rec)
+            ordered_agent_calls.append(rec)
 
-    judge_history = [_proposal_payload(rec) for rec in ordered_actor_calls]
+    judge_history = [_proposal_payload(rec) for rec in ordered_agent_calls]
     judge_rec = _invoke_reviewer_call(
         backend=backend,
         query=query,
@@ -229,7 +229,7 @@ def execute_review_policy(
     final_supports = tuple(
         round_records[policy.rounds][role].parsed.selection for role in policy.roles
     )
-    all_calls = (*ordered_actor_calls, judge_rec)
+    all_calls = (*ordered_agent_calls, judge_rec)
 
     if mode == "selective":
         k_4 = expert_to_label(query.qa_id)["4B"]
@@ -339,39 +339,40 @@ def evaluate_all_policies_shared(
         return rec
 
     # 11 unique calls: 2 shared round-1 Agents + 9 policy-specific calls
-    alpha_r1 = run_call("alpha_r1", "A", [])
-    beta_r1 = run_call("beta_r1", "B", [])
+    # (call_id strings preserve exact parity with archived S1/review_calls.jsonl source_id values)
+    agent1_r1 = run_call("alpha_r1", "A", [])
+    agent2_r1 = run_call("beta_r1", "B", [])
     ind1_judge = run_call(
-        "independent_r1_judge", "JUDGE", [_proposal_payload(alpha_r1), _proposal_payload(beta_r1)]
+        "independent_r1_judge", "JUDGE", [_proposal_payload(agent1_r1), _proposal_payload(agent2_r1)]
     )
 
-    alpha_r2_ind = run_call("alpha_r2_independent", "A", [_proposal_payload(alpha_r1)])
-    beta_r2_ind = run_call("beta_r2_independent", "B", [_proposal_payload(beta_r1)])
+    agent1_r2_ind = run_call("alpha_r2_independent", "A", [_proposal_payload(agent1_r1)])
+    agent2_r2_ind = run_call("beta_r2_independent", "B", [_proposal_payload(agent2_r1)])
     ind2_judge = run_call(
         "independent_r2_judge",
         "JUDGE",
         [
-            _proposal_payload(alpha_r1),
-            _proposal_payload(beta_r1),
-            _proposal_payload(alpha_r2_ind),
-            _proposal_payload(beta_r2_ind),
+            _proposal_payload(agent1_r1),
+            _proposal_payload(agent2_r1),
+            _proposal_payload(agent1_r2_ind),
+            _proposal_payload(agent2_r2_ind),
         ],
     )
 
-    alpha_r2_ex = run_call(
-        "alpha_r2_exchange", "A", [_proposal_payload(alpha_r1), _proposal_payload(beta_r1)]
+    agent1_r2_ex = run_call(
+        "alpha_r2_exchange", "A", [_proposal_payload(agent1_r1), _proposal_payload(agent2_r1)]
     )
-    beta_r2_ex = run_call(
-        "beta_r2_exchange", "B", [_proposal_payload(alpha_r1), _proposal_payload(beta_r1)]
+    agent2_r2_ex = run_call(
+        "beta_r2_exchange", "B", [_proposal_payload(agent1_r1), _proposal_payload(agent2_r1)]
     )
     ex2_judge = run_call(
         "exchange_r2_judge",
         "JUDGE",
         [
-            _proposal_payload(alpha_r1),
-            _proposal_payload(beta_r1),
-            _proposal_payload(alpha_r2_ex),
-            _proposal_payload(beta_r2_ex),
+            _proposal_payload(agent1_r1),
+            _proposal_payload(agent2_r1),
+            _proposal_payload(agent1_r2_ex),
+            _proposal_payload(agent2_r2_ex),
         ],
     )
 
@@ -381,22 +382,22 @@ def evaluate_all_policies_shared(
     k_4 = expert_to_label(query.qa_id)["4B"]
     policy_bundles = {
         "single": ((single_ev,), single_judge, (single_ev, single_judge)),
-        "independent1": ((alpha_r1, beta_r1), ind1_judge, (alpha_r1, beta_r1, ind1_judge)),
+        "independent1": ((agent1_r1, agent2_r1), ind1_judge, (agent1_r1, agent2_r1, ind1_judge)),
         "independent2": (
-            (alpha_r2_ind, beta_r2_ind),
+            (agent1_r2_ind, agent2_r2_ind),
             ind2_judge,
-            (alpha_r1, beta_r1, alpha_r2_ind, beta_r2_ind, ind2_judge),
+            (agent1_r1, agent2_r1, agent1_r2_ind, agent2_r2_ind, ind2_judge),
         ),
         "exchange2": (
-            (alpha_r2_ex, beta_r2_ex),
+            (agent1_r2_ex, agent2_r2_ex),
             ex2_judge,
-            (alpha_r1, beta_r1, alpha_r2_ex, beta_r2_ex, ex2_judge),
+            (agent1_r1, agent2_r1, agent1_r2_ex, agent2_r2_ex, ex2_judge),
         ),
     }
 
     results: dict[str, PolicyExecutionResult] = {}
-    for name, (final_actors, judge_rec, call_tuple) in policy_bundles.items():
-        supports = tuple(rec.parsed.selection for rec in final_actors)
+    for name, (final_agents, judge_rec, call_tuple) in policy_bundles.items():
+        supports = tuple(rec.parsed.selection for rec in final_agents)
         replaced = selective_replacement_indicator(
             gate_active=True,
             answer_4b=query.direct_answers["4B"],

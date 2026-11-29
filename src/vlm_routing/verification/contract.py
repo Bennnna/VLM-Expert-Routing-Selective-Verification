@@ -23,7 +23,7 @@ from vlm_routing.verification.anonymize import (
     expert_to_label,
 )
 
-ACTOR_FIELDS: tuple[str, ...] = (
+AGENT_FIELDS: tuple[str, ...] = (
     "TARGET_OBJECT",
     "QUESTION_CONDITION",
     "OBSERVATIONS",
@@ -114,7 +114,7 @@ def parse_review_response(
     the support/selection choice in ``allowed_labels + ['ABSTAIN']``. Any
     violation forces ``status='contract_failure'`` and ``selection='ABSTAIN'``.
     """
-    fields = JUDGE_FIELDS if role == "JUDGE" else ACTOR_FIELDS
+    fields = JUDGE_FIELDS if role == "JUDGE" else AGENT_FIELDS
     issues: list[str] = []
     parsed_vals: dict[str, Any] | None = None
     fmt: str = "none"

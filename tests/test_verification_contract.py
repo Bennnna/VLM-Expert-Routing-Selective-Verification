@@ -62,7 +62,7 @@ class TestVerificationContract(unittest.TestCase):
         self.assertFalse(geo_none["patch_provided"])
 
     def test_strict_contract_parser_rejects_malformed_and_truncated(self) -> None:
-        good_actor = json.dumps(
+        good_agent = json.dumps(
             {
                 "TARGET_OBJECT": "front vehicles",
                 "QUESTION_CONDITION": "SCENE_DESCRIPTION",
@@ -72,17 +72,17 @@ class TestVerificationContract(unittest.TestCase):
                 "UNCERTAINTY": "Low.",
             }
         )
-        ok = parse_review_response(good_actor, "SCENE_DESCRIPTION", ("A", "B", "C"), "A")
+        ok = parse_review_response(good_agent, "SCENE_DESCRIPTION", ("A", "B", "C"), "A")
         self.assertEqual(ok.status, "parsed")
         self.assertEqual(ok.selection, "B")
 
         trunc = parse_review_response(
-            good_actor, "SCENE_DESCRIPTION", ("A", "B", "C"), "A", finish_reason="length_or_other"
+            good_agent, "SCENE_DESCRIPTION", ("A", "B", "C"), "A", finish_reason="length_or_other"
         )
         self.assertEqual(trunc.status, "contract_failure")
         self.assertEqual(trunc.selection, "ABSTAIN")
 
-        bad_sel = parse_review_response(good_actor, "SCENE_DESCRIPTION", ("A", "C"), "A")
+        bad_sel = parse_review_response(good_agent, "SCENE_DESCRIPTION", ("A", "C"), "A")
         self.assertEqual(bad_sel.status, "contract_failure")
         self.assertEqual(bad_sel.selection, "ABSTAIN")
 

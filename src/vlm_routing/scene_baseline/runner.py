@@ -46,8 +46,8 @@ def run_scene_level_debate(
     backend: VLMBackend,
     rounds: int = 3,
     couple_context: bool = True,
-    alpha_key: str = "llava",
-    beta_key: str = "8B",
+    agent1_key: str = "llava",
+    agent2_key: str = "8B",
     judge_key: str = "llava",
 ) -> SceneRoutingResult:
     """Execute the fixed tau-round scene-level debate baseline (Section 3.4, Equations C.1–C.3).
@@ -70,8 +70,8 @@ def run_scene_level_debate(
             "Assess safety risk (LOW/MEDIUM/HIGH) and scene complexity (LOW/MEDIUM/HIGH) "
             f"for the driving scene.\nQuestions:\n{q_block}\nPrior History:\n{prior_agent}"
         )
-        res_a = backend.generate(alpha_key, [image], assess_prompt, max_new_tokens=256)
-        res_b = backend.generate(beta_key, [image], assess_prompt, max_new_tokens=256)
+        res_a = backend.generate(agent1_key, [image], assess_prompt, max_new_tokens=256)
+        res_b = backend.generate(agent2_key, [image], assess_prompt, max_new_tokens=256)
         call_count += 2
 
         a_saf, _ = parse_assessment_field(res_a.text, "Safety", finish_reason=res_a.finish_reason)
@@ -93,8 +93,8 @@ def run_scene_level_debate(
             f"Your Assessment: {b_saf}/{b_cmp}\nPeer Assessment: {a_saf}/{a_cmp}\n"
             f"Prior History:\n{prior_agent}"
         )
-        arg_a = backend.generate(alpha_key, [image], arg_prompt_a, max_new_tokens=256)
-        arg_b = backend.generate(beta_key, [image], arg_prompt_b, max_new_tokens=256)
+        arg_a = backend.generate(agent1_key, [image], arg_prompt_a, max_new_tokens=256)
+        arg_b = backend.generate(agent2_key, [image], arg_prompt_b, max_new_tokens=256)
         call_count += 2
 
         prior_suff = format_sufficiency_history(history)
@@ -110,12 +110,12 @@ def run_scene_level_debate(
         history.append(
             RoundRecord(
                 round_index=t,
-                alpha_safety=a_saf,
-                alpha_complexity=a_cmp,
-                beta_safety=b_saf,
-                beta_complexity=b_cmp,
-                alpha_argument=arg_a.text,
-                beta_argument=arg_b.text,
+                agent1_safety=a_saf,
+                agent1_complexity=a_cmp,
+                agent2_safety=b_saf,
+                agent2_complexity=b_cmp,
+                agent1_argument=arg_a.text,
+                agent2_argument=arg_b.text,
                 sufficiency=suff_dec,
             )
         )
