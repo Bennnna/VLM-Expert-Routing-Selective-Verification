@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from vlm_routing.types import ExpertId, OrdinalLevel, SufficiencyDecision
@@ -22,7 +22,7 @@ _LEVEL_TO_EXPERT: dict[OrdinalLevel, ExpertId] = {
 
 @dataclass(frozen=True)
 class RoundRecord:
-    """Single scene-level debate round record h_t = (r_t^1, c_t^1, r_t^2, c_t^2, b_t^1, b_t^2, u_t)."""
+    """Single scene-level debate round record h_t = (r_t^1, c_t^1, r_t^2, c_t^2, b_t^1, b_t^2, u_t, ~u_t)."""
 
     round_index: int
     agent1_safety: OrdinalLevel | None
@@ -32,6 +32,7 @@ class RoundRecord:
     agent1_argument: str
     agent2_argument: str
     sufficiency: SufficiencyDecision | None
+    sufficiency_diagnostic: dict[str, Any] = field(default_factory=dict)
 
 
 def level_to_expert(expert_level: OrdinalLevel | None) -> ExpertId | None:

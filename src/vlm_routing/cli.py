@@ -14,7 +14,11 @@ from vlm_routing.backends.base import MockBackend, VLMBackend
 from vlm_routing.backends.huggingface import HuggingFaceVLMBackend, bind_gpu_uuid
 from vlm_routing.baselines.routers import evaluate_all_table3_baselines
 from vlm_routing.evaluation.analytics import cost_adjusted_utility
-from vlm_routing.evaluation.audit_s1 import load_s1_questions_and_scores, verify_s1_archive
+from vlm_routing.evaluation.audit_s1 import (
+    load_s1_development_12qa,
+    load_s1_questions_and_scores,
+    verify_s1_archive,
+)
 from vlm_routing.evaluation.interventions import (
     ImageInterventionMode,
     apply_image_intervention,
@@ -113,8 +117,8 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
         f"{report.n_unique_review_calls:,} unique review calls"
     )
     print("\nTable 2 Policies (4-decimal display):")
-    print(f"{'Policy':32s} | {'SPICE':>8s} | {'Binary':>8s} | {'ROUGE-L':>8s} | {'Sw':>4s}")
-    print("-" * 72)
+    print(f"{'Policy':32s} | {'Open SPICE':>10s} | {'Binary':>8s} | {'ROUGE-L':>8s} | {'Sw':>4s}")
+    print("-" * 74)
     order = [
         "fixed2B",
         "fixed4B",
@@ -129,13 +133,18 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
     for pol in order:
         m = report.policy_metrics[pol]
         print(
-            f"{pol:32s} | {m['spice']:8.4f} | {m['binary_prefix']:8.4f} | "
+            f"{pol:32s} | {m['spice']:10.4f} | {m['binary_prefix']:8.4f} | "
             f"{m['rouge_l']:8.4f} | {m['replacements']:4d}"
         )
 
     p1 = report.proposition1_exchange2
     print(
-        f"\nProposition 1 (Exchange 2, d_p=5): d_t(w_f)={p1.d_full:,}, d_t(w_l)={p1.d_lazy:,}, "
+        f"\nProposition 1 derived counts: n={p1.n_total:,}, n_c={p1.n_icl:,}, "
+        f"n_e={p1.n_ex_distinct:,}, |A_s|={p1.n_selective}, |A_e|={p1.n_existential}, "
+        f"|A_d|={p1.n_a_ex_distinct}"
+    )
+    print(
+        f"Proposition 1 (Exchange 2, d_p=5): d_t(w_f)={p1.d_full:,}, d_t(w_l)={p1.d_lazy:,}, "
         f"d_t(w_s)={p1.d_short:,} (optimal={p1.short_is_optimal}), E4-first={p1.d_e4_first:,} "
         f"(saves {p1.savings_probe_order:,} probe calls, {p1.savings_lazy_to_short} review calls)"
     )
@@ -154,12 +163,13 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
     print(f"  Stage-1      : {s1_u:.4f}")
     for pol in ("independent1", "independent2", "single", "exchange2"):
         b = compute_schedule_budgets(
-            n_total=14650,
-            n_icl=2916,
-            n_selective=159,
-            n_existential=150,
-            n_ex_distinct=2746,
+            n_total=p1.n_total,
+            n_icl=p1.n_icl,
+            n_selective=p1.n_selective,
+            n_existential=p1.n_existential,
+            n_ex_distinct=p1.n_ex_distinct,
             review_calls_per_item=POLICIES[pol].review_calls,
+            n_a_ex_distinct=p1.n_a_ex_distinct,
         )
         u_short = 1000.0 * cost_adjusted_utility(
             float(report.policy_metrics[pol]["rouge_l"]), b.d_short / n_q, lam
@@ -173,20 +183,26 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
 
 def _cmd_compare_routers(s1_zip: Path | None, draws: int) -> int:
     questions, by_policy = load_s1_questions_and_scores(s1_zip)
+    dev_questions, dev_expert_scores = load_s1_development_12qa(s1_zip)
     expert_scores: dict[ExpertId, dict[str, dict[str, Any]]] = {
         "2B": by_policy["fixed2B"],
         "4B": by_policy["fixed4B"],
         "8B": by_policy["fixed8B"],
     }
     reports = evaluate_all_table3_baselines(
-        questions, expert_scores, by_policy["stage1"], bootstrap_draws=draws
+        questions,
+        expert_scores,
+        by_policy["stage1"],
+        dev_questions=dev_questions,
+        dev_expert_scores=dev_expert_scores,
+        bootstrap_draws=draws,
     )
-    print("Table 3 Question-Only Router Baselines (14,650 QA, 5-fold physical-log-disjoint CV):")
-    print(f"{'Routing policy':42s} | {'SPICE':>8s} | {'Binary':>8s} | {'ROUGE-L':>8s} | Assignments")
-    print("-" * 105)
+    print("Table 3 Question-Only Router Baselines (14,650 questions, 5-fold physical-log-disjoint CV):")
+    print(f"{'Routing policy':42s} | {'Open SPICE':>10s} | {'Binary':>8s} | {'ROUGE-L':>8s} | Assignments")
+    print("-" * 107)
     for rep in reports:
         print(
-            f"{rep.name:42s} | {rep.spice:8.4f} | {rep.binary_prefix:8.4f} | "
+            f"{rep.name:42s} | {rep.spice:10.4f} | {rep.binary_prefix:8.4f} | "
             f"{rep.rouge_l:8.4f} | {rep.assignments}"
         )
         if rep.stage1_minus_policy is not None:

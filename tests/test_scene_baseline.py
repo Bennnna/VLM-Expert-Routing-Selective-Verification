@@ -122,4 +122,5 @@ class TestSceneBaseline(unittest.TestCase):
         self.assertEqual(res.selected_expert, "4B")
         self.assertEqual(res.total_calls, 19)
         self.assertEqual(len(res.history), 3)
+        self.assertEqual(res.history[0].sufficiency_diagnostic["status"], "valid")
         self.assertEqual(set(res.answers.keys()), {"q1", "q2", "q3"})

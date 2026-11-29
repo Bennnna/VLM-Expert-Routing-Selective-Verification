@@ -388,7 +388,7 @@ def evaluate_nearest_neighbor_tfidf(
         rl = _mean_metric("rouge_l")
 
     report = RouterBaselineReport(
-        name=f"1-NN TF-IDF ({len(dev_logs) or n_dev} dev logs, {n_dev} QAs)",
+        name=f"1-NN TF-IDF ({len(dev_logs) or n_dev} dev logs, {n_dev} questions)",
         assignments=dict(Counter(choices.values())),
         spice=sp,
         binary_prefix=bp,
@@ -402,13 +402,25 @@ def evaluate_all_table3_baselines(
     expert_scores: Mapping[ExpertId, Mapping[str, Mapping[str, Any]]],
     stage1_scores: Mapping[str, Mapping[str, Any]],
     *,
+    dev_questions: Mapping[str, Mapping[str, Any]] | None = None,
+    dev_expert_scores: Mapping[ExpertId, Mapping[str, Mapping[str, Any]]] | None = None,
     bootstrap_draws: int = 10000,
     bootstrap_seed: int = 1729,
 ) -> list[RouterBaselineReport]:
-    """Run all S1-reproducible Table 3 baselines (Random, Form-CV item-tie & fold-mean, Ridge-CV)."""
+    """Run all S1-reproducible Table 3 baselines (Random, Form-CV x2, 1-NN TF-IDF, Ridge-CV)."""
     qa_ids = list(questions.keys())
     uniform = evaluate_uniform_random(qa_ids, expert_scores)
     form_vote, form_mean = evaluate_form_classifiers_cv(questions, expert_scores)
+    out: list[RouterBaselineReport] = [uniform, form_vote, form_mean]
+    if dev_questions is not None and dev_expert_scores is not None:
+        nn1, _ = evaluate_nearest_neighbor_tfidf(
+            dev_questions,
+            dev_expert_scores,
+            questions,
+            expert_scores,
+            enforce_expected_counts=True,
+        )
+        out.append(nn1)
     ridge = evaluate_ridge_router_cv(
         questions,
         expert_scores,
@@ -416,4 +428,5 @@ def evaluate_all_table3_baselines(
         bootstrap_draws=bootstrap_draws,
         bootstrap_seed=bootstrap_seed,
     )
-    return [uniform, form_vote, form_mean, ridge]
+    out.append(ridge)
+    return out

@@ -83,14 +83,18 @@ def run_scene_level_debate(
             res_b.text, "Complexity", finish_reason=res_b.finish_reason
         )
 
+        a_excerpt = res_a.text[:200]
+        b_excerpt = res_b.text[:200]
         arg_prompt_a = (
             f"Provide a concise routing argument.\nQuestions:\n{q_block}\n"
-            f"Your Assessment: {a_saf}/{a_cmp}\nPeer Assessment: {b_saf}/{b_cmp}\n"
+            f"Your Assessment: {a_saf}/{a_cmp} ({a_excerpt})\n"
+            f"Peer Assessment: {b_saf}/{b_cmp} ({b_excerpt})\n"
             f"Prior History:\n{prior_agent}"
         )
         arg_prompt_b = (
             f"Provide a concise routing argument.\nQuestions:\n{q_block}\n"
-            f"Your Assessment: {b_saf}/{b_cmp}\nPeer Assessment: {a_saf}/{a_cmp}\n"
+            f"Your Assessment: {b_saf}/{b_cmp} ({b_excerpt})\n"
+            f"Peer Assessment: {a_saf}/{a_cmp} ({a_excerpt})\n"
             f"Prior History:\n{prior_agent}"
         )
         arg_a = backend.generate(agent1_key, [image], arg_prompt_a, max_new_tokens=256)
@@ -105,7 +109,9 @@ def run_scene_level_debate(
         )
         suff_res = backend.generate(judge_key, [image], suff_prompt, max_new_tokens=96)
         call_count += 1
-        suff_dec, _ = parse_sufficiency_json(suff_res.text, finish_reason=suff_res.finish_reason)
+        suff_dec, suff_diag = parse_sufficiency_json(
+            suff_res.text, finish_reason=suff_res.finish_reason
+        )
 
         history.append(
             RoundRecord(
@@ -117,6 +123,7 @@ def run_scene_level_debate(
                 agent1_argument=arg_a.text,
                 agent2_argument=arg_b.text,
                 sufficiency=suff_dec,
+                sufficiency_diagnostic=suff_diag,
             )
         )
 

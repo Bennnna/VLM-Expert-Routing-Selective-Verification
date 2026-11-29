@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vlm-expert-routing-verification"
-version = "1.0.0"
+version = "1.0.3"
 description = "Reference implementation and offline audit suite for Mathematical Analysis of Vision-Language Model Expert Routing and Selective Verification for Autonomous Driving Visual Question Answering."
 readme = "README.md"
 license = {text = "MIT"}

@@ -60,6 +60,34 @@ def load_s1_questions_and_scores(
     return questions, dict(by_policy)
 
 
+def load_s1_development_12qa(
+    s1_zip_path: Path | None = None,
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, dict[str, float]]]]:
+    """Load the 12 disjoint development questions (4 logs) and per-expert ROUGE-L scores from S1."""
+    path = s1_zip_path or _DEFAULT_S1_ZIP
+    with zipfile.ZipFile(path) as zf:
+        splits = _read_zip_json(zf, "S1/physical_log_splits.json")
+        dev_rows = _iter_zip_jsonl(zf, "S1/development_router_12qa.jsonl")
+        if len(dev_rows) != 12:
+            raise AssertionError(f"Expected 12 development questions in S1, got {len(dev_rows)}.")
+        if {r["group_id"] for r in dev_rows} != set(splits["development"]):
+            raise AssertionError("Development question log IDs do not match splits['development'].")
+        dev_questions = {
+            r["qa_id"]: {
+                "qa_id": r["qa_id"],
+                "group_id": r["group_id"],
+                "category": r["category"],
+                "question": r["question"],
+            }
+            for r in dev_rows
+        }
+        dev_expert_scores: dict[str, dict[str, dict[str, float]]] = {
+            m: {r["qa_id"]: {"rouge_l": float(r["rouge_l"][m])} for r in dev_rows}
+            for m in ("2B", "4B", "8B")
+        }
+    return dev_questions, dev_expert_scores
+
+
 def verify_s1_archive(s1_zip_path: Path | None = None) -> S1AuditReport:
     """Independently verify every claim in Tables 1, 2, 4, 5 and Proposition 1 from S1."""
     path = s1_zip_path or _DEFAULT_S1_ZIP
@@ -176,13 +204,31 @@ def verify_s1_archive(s1_zip_path: Path | None = None) -> S1AuditReport:
         gains = [d for d in open_deltas if d > 1e-12]
         losses = [-d for d in open_deltas if d < -1e-12]
 
+        n_icl_derived = sum(
+            1
+            for qid, q in questions.items()
+            if q["input_form"] == "open" and bool(gates[qid]["icl_match_2B"])
+        )
+        n_ex_distinct_derived = sum(
+            1
+            for qid, q in questions.items()
+            if q["input_form"] == "open"
+            and bool(gates[qid]["icl_match_2B"])
+            and bool(gates[qid]["existential4B"])
+            and bool(gates[qid]["distinct_4B_vs_2B"])
+        )
+        n_a_ex_distinct_derived = sum(
+            1 for qid in existential_active if bool(gates[qid]["distinct_4B_vs_2B"])
+        )
+
         prop1_ex2 = compute_schedule_budgets(
-            n_total=14650,
-            n_icl=2916,
+            n_total=len(questions),
+            n_icl=n_icl_derived,
             n_selective=len(active_ids),
             n_existential=len(existential_active),
-            n_ex_distinct=2746,
+            n_ex_distinct=n_ex_distinct_derived,
             review_calls_per_item=POLICIES["exchange2"].review_calls,
+            n_a_ex_distinct=n_a_ex_distinct_derived,
         )
 
     return S1AuditReport(

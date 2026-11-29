@@ -34,7 +34,7 @@ pytest -v
 # 2. Independently verify Tables 1, 2, 4, 5, Proposition 1 budgets, and Proposition 2 utilities
 vlm-routing verify-s1
 
-# 3. Reproduce Table 3 question-only routing baselines (Uniform random, 5-fold Form CV, 5-fold Ridge CV)
+# 3. Reproduce all Table 3 question-only routing baselines (Uniform random, 5-fold Form CV x2, 1-NN TF-IDF, 5-fold Ridge CV)
 vlm-routing compare-routers
 
 # 4. Run zero-GPU synthetic Stage-1 + Stage-2 plumbing demo

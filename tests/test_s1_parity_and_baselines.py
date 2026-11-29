@@ -5,11 +5,17 @@ from __future__ import annotations
 import unittest
 
 from vlm_routing.baselines.routers import (
+    evaluate_all_table3_baselines,
     evaluate_form_classifiers_cv,
+    evaluate_nearest_neighbor_tfidf,
     evaluate_ridge_router_cv,
     evaluate_uniform_random,
 )
-from vlm_routing.evaluation.audit_s1 import load_s1_questions_and_scores, verify_s1_archive
+from vlm_routing.evaluation.audit_s1 import (
+    load_s1_development_12qa,
+    load_s1_questions_and_scores,
+    verify_s1_archive,
+)
 
 
 class TestS1ParityAndBaselines(unittest.TestCase):
@@ -21,6 +27,13 @@ class TestS1ParityAndBaselines(unittest.TestCase):
         self.assertEqual(report.n_gate_activations, 159)
         self.assertEqual(report.n_existential_passing, 150)
         self.assertEqual(report.n_unique_review_calls, 1749)
+        p1 = report.proposition1_exchange2
+        self.assertEqual(
+            (p1.n_total, p1.n_icl, p1.n_ex_distinct, p1.n_selective, p1.n_existential, p1.n_a_ex_distinct),
+            (14650, 2916, 2746, 159, 150, 150),
+        )
+        self.assertEqual((p1.d_full, p1.d_lazy, p1.d_short, p1.d_e4_first), (44745, 18520, 18475, 21062))
+        self.assertTrue(p1.short_is_optimal)
 
         s1 = report.policy_metrics["stage1"]
         self.assertAlmostEqual(float(s1["spice"]), 0.5757, places=4)
@@ -68,3 +81,23 @@ class TestS1ParityAndBaselines(unittest.TestCase):
         self.assertAlmostEqual(ridge.spice, 0.5757, places=4)
         self.assertAlmostEqual(ridge.binary_prefix, 0.7563, places=4)
         self.assertAlmostEqual(ridge.rouge_l, 0.7462, places=4)
+
+        dev_q, dev_sc = load_s1_development_12qa()
+        nn1, _ = evaluate_nearest_neighbor_tfidf(
+            dev_q, dev_sc, questions, expert_scores, enforce_expected_counts=True
+        )
+        self.assertEqual(nn1.assignments, {"2B": 11474, "4B": 3072, "8B": 104})
+        self.assertAlmostEqual(nn1.spice, 0.5757, places=4)
+        self.assertAlmostEqual(nn1.binary_prefix, 0.6363, places=4)
+        self.assertAlmostEqual(nn1.rouge_l, 0.6504, places=4)
+
+        all_rows = evaluate_all_table3_baselines(
+            questions,
+            expert_scores,
+            by_policy["stage1"],
+            dev_questions=dev_q,
+            dev_expert_scores=dev_sc,
+            bootstrap_draws=200,
+            bootstrap_seed=1729,
+        )
+        self.assertEqual(len(all_rows), 5)
