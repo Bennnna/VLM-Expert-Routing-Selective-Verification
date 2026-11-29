@@ -35,7 +35,7 @@ class QueryItem:
 
 @dataclass(frozen=True)
 class ReviewPolicySpec:
-    """Formal triple (V_p, t_p, e_p) parameterizing a Stage-2 review policy p (Section 3.4)."""
+    """Formal triple (R_p, t_p, e_p) parameterizing a Stage-2 review policy p (Section 3.3)."""
 
     name: str
     roles: tuple[Literal["SINGLE", "A", "B"], ...]
@@ -45,12 +45,12 @@ class ReviewPolicySpec:
     def __post_init__(self) -> None:
         if self.peer_exchange and (self.roles != ("A", "B") or self.rounds != 2):
             raise ValueError(
-                "Peer exchange (e_p=1) is defined only when V_p=(A, B) and t_p=2."
+                "Peer exchange (e_p=1) is defined only when R_p=(A, B) and t_p=2."
             )
 
     @property
     def review_calls(self) -> int:
-        """Exact call budget d_p = |V_p| * t_p + 1 per executed review."""
+        """Exact call budget d_p = |R_p| * t_p + 1 per executed review."""
         return len(self.roles) * self.rounds + 1
 
 
@@ -92,7 +92,7 @@ class ContractParseResult:
 
 @dataclass(frozen=True)
 class ReviewCallRecord:
-    """Single Stage-2 Actor/Single/Judge call record."""
+    """Single Stage-2 verification Agent/Single/Judge call record."""
 
     qa_id: str
     call_id: str

@@ -1,4 +1,4 @@
-"""Unit tests for Propositions 1–2, Equation (5) decomposition, and Equation (C.10) Fréchet bounds."""
+"""Unit tests for Propositions 1–2, Equation (3) decomposition, and Equation (C.10) Fréchet bounds."""
 
 from __future__ import annotations
 

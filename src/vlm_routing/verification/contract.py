@@ -46,7 +46,7 @@ _FENCED_BLOCK_RE = re.compile(r"```(?:json)?\s*\n?(.*?)\n?```", re.DOTALL | re.I
 
 
 def load_review_prompt_templates(path: Path | None = None) -> dict[str, str]:
-    """Load the verbatim Actor A, Actor B, Single, and Judge prompt templates (Appendix B)."""
+    """Load the verbatim Agent A_1, Agent A_2, Single Agent A_0, and Judge J prompt templates (Appendix B)."""
     tpl_path = path or _TEMPLATES_PATH
     return json.loads(tpl_path.read_text(encoding="utf-8"))
 

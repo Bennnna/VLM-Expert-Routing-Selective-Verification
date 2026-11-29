@@ -57,7 +57,7 @@ def select_stage1_expert(question: str) -> ExpertId:
 
 
 def parse_binary_label(answer: str) -> BinaryLabel | None:
-    """Zero-call initial Yes/No parser L(a_m) in {Yes, No, None} (Section 3.4)."""
+    """Zero-call initial Yes/No parser L(a_m) in {Yes, No, None} (Section 3.3)."""
     match = LABEL_PATTERN.match(answer)
     if match is None:
         return None

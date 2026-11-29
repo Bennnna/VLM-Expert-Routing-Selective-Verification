@@ -1,4 +1,4 @@
-"""Scene-level fixed-horizon debate-routing comparison baseline (Section 3.2, Eqs. C.1–C.3)."""
+"""Scene-level fixed tau-round debate-routing comparison baseline (Section 3.4, Eqs. C.1–C.3)."""
 
 from __future__ import annotations
 

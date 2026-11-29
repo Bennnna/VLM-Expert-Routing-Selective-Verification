@@ -24,12 +24,12 @@ class ScheduleBudgets:
 
     @property
     def savings_full_to_lazy(self) -> int:
-        """n(w_f) - n(w_l) = 2n - n_c - |A_s| (Equation C.9)."""
+        """d_t(w_f) - d_t(w_l) = 2n - n_c - |A_s| (Equation C.9)."""
         return self.c_full - self.c_lazy
 
     @property
     def savings_lazy_to_short(self) -> int:
-        """n(w_l) - n(w_s) = d_p * (|A_s| - |A_e|) (Equation C.9)."""
+        """d_t(w_l) - d_t(w_s) = d_p * (|A_s| - |A_e|) (Equation C.9)."""
         return self.c_lazy - self.c_short
 
     @property

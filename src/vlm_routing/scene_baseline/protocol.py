@@ -1,4 +1,4 @@
-"""JSONv4 parsers U_a, U_u, U_e, bijection B, and formatters D_a/D_u/D_f/D_r (Section 3.2)."""
+"""JSONv4 parsers U_a, U_u, U_e, bijection B, and formatters D_a/D_u/D_f/D_r (Section 3.4)."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def parse_assessment_field(
     finish_reason: str = "eos",
     duplicate_policy: str = "reject_all",
 ) -> tuple[OrdinalLevel | None, dict[str, Any]]:
-    """Line-anchored case-insensitive key-value parser U_a for Safety / Complexity (Section 3.2)."""
+    """Line-anchored case-insensitive key-value parser U_a for Safety / Complexity (Section 3.4)."""
     if duplicate_policy not in {"reject_all", "consistent_identical_only"}:
         raise ValueError(f"Unknown duplicate_policy: {duplicate_policy!r}")
 

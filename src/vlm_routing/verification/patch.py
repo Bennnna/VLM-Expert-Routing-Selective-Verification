@@ -1,4 +1,4 @@
-"""Deterministic 256x256 question-coordinate patch extraction (Section 3.4)."""
+"""Deterministic 256x256 question-coordinate patch extraction (Section 3.3 and Appendix B)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def crop_question_patch(
     image: Image.Image,
     question: str,
 ) -> tuple[Image.Image | None, dict[str, Any]]:
-    """Construct the zero-call 256x256 coordinate patch I_tilde_q (Section 3.4).
+    """Construct the zero-call 256x256 coordinate patch x_tilde_q (Section 3.3 and Appendix B).
 
     Uses integer center indices ``c_x = floor(x + 0.5)``, ``c_y = floor(y + 0.5)``
     and half-open pixel intervals ``[c_x - 128, c_x + 128) x [c_y - 128, c_y + 128)``.

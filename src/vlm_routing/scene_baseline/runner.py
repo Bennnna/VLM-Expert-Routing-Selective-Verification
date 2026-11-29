@@ -1,4 +1,4 @@
-"""Fixed-horizon scene-level debate router (Section 3.2 and Section 4.5.1 control-flow contract)."""
+"""Fixed tau-round scene-level debate router (Section 3.4 and Section 4.5.1 control-flow contract)."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class SceneRoutingError(RuntimeError):
 
 @dataclass(frozen=True)
 class SceneRoutingResult:
-    """Output of a valid fixed-horizon scene-level debate run (5 * tau + 1 + n_q calls)."""
+    """Output of a valid fixed tau-round scene-level debate run (5 * tau + 1 + n_q calls)."""
 
     selected_level: OrdinalLevel
     selected_expert: ExpertId
@@ -50,12 +50,12 @@ def run_scene_level_debate(
     beta_key: str = "8B",
     judge_key: str = "llava",
 ) -> SceneRoutingResult:
-    """Execute the fixed-horizon scene-level debate baseline (Equations C.1–C.3 and Eq. 1).
+    """Execute the fixed tau-round scene-level debate baseline (Section 3.4, Equations C.1–C.3).
 
     Executes exactly ``rounds`` (tau) debate iterations without early stopping, then
     one final Judge call. If ``U_e`` fails (``m_s = bot``), raises
     :class:`SceneRoutingError` immediately without invoking any answer expert
-    or substituting a default model (Section 3.2 and Section 4.5.1).
+    or substituting a default model (Section 3.4 and Section 4.5.1).
     """
     if rounds < 1:
         raise ValueError("rounds (tau) must be at least 1.")

@@ -1,4 +1,4 @@
-"""Stage-2 Debate Verification modules (Section 3.4 and Equations C.4–C.8)."""
+"""Stage-2 Debate Verification modules (Section 3.3 and Equations C.4–C.8)."""
 
 from __future__ import annotations
 

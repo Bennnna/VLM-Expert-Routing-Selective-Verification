@@ -287,10 +287,10 @@ def evaluate_all_policies_shared(
     backend: VLMBackend,
     icl_answers: Collection[str],
 ) -> tuple[dict[str, PolicyExecutionResult], list[ReviewCallRecord]]:
-    """Run all four selective Stage-2 policies sharing first-round Actor outputs (Section 4.4).
+    """Run all four selective Stage-2 policies sharing first-round Agent outputs (Section 4.4).
 
     Executes the exact 11 unique call roles per activated query (eliminating the
-    4 duplicate round-1 Actor calls across Independent 1, Independent 2, and
+    4 duplicate round-1 Agent calls across Independent 1, Independent 2, and
     Exchange 2, matching the 1,749 = 159 x 11 audit count on the 40-log cohort).
     """
     form = classify_question_form(query.question)
@@ -338,7 +338,7 @@ def evaluate_all_policies_shared(
         unique_calls.append(rec)
         return rec
 
-    # 11 unique calls: 2 shared round-1 Actors + 9 policy-specific calls
+    # 11 unique calls: 2 shared round-1 Agents + 9 policy-specific calls
     alpha_r1 = run_call("alpha_r1", "A", [])
     beta_r1 = run_call("beta_r1", "B", [])
     ind1_judge = run_call(

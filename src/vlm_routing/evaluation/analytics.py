@@ -1,4 +1,4 @@
-"""Formal analytical identities: Equation (5), Equation (C.10), and Proposition 2."""
+"""Formal analytical identities: Equation (3), Equation (C.10), and Proposition 2 (Equation (4))."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def decompose_score_change(
     *,
     tol: float = 1e-12,
 ) -> ScoreDecomposition:
-    """Compute exact Equation (5) gain-loss decomposition including empty gain/loss sets."""
+    """Compute exact Equation (3) gain-loss decomposition including empty gain/loss sets."""
     if n_stratum <= 0:
         raise ValueError("n_stratum (n_s) must be strictly positive.")
 
@@ -70,7 +70,7 @@ def decompose_score_change(
 
 @dataclass(frozen=True)
 class FrechetBounds:
-    """Fréchet conjunction bounds on l_p and g_p (Equation C.10)."""
+    """Fréchet conjunction bounds on l(p) and g(p) (Equation C.10)."""
 
     omega_minus_lower: float
     omega_minus_upper: float
@@ -115,7 +115,7 @@ def utility_difference_prop2(
     d_2: int,
     lam: float,
 ) -> float:
-    """Proposition 2 Equation (6): v_2 - v_1 = z_g * (s_bar_d - lambda * (d_2 - d_1))."""
+    """Proposition 2 Equation (4): v(p') - v(p) = z_g * (s_bar_d - lambda * (d_{p'} - d_p))."""
     if not (0.0 < p_g <= 1.0):
         raise ValueError("Executed-review probability z_g (p_g) must be in (0, 1].")
     if lam <= 0.0:
@@ -124,16 +124,16 @@ def utility_difference_prop2(
 
 
 def clopper_pearson_zero_upper(k: int, delta: float = 0.05) -> float:
-    """Exact one-sided Clopper-Pearson upper limit z_bar_k = 1 - delta^(1/n_k) at n_x = 0 (Prop. 2)."""
+    """Exact one-sided Clopper-Pearson upper limit z_bar_r = 1 - delta^(1/n_r) at n_x = 0 (Prop. 2)."""
     if k < 1:
-        raise ValueError("Sample size n_k must be at least 1.")
+        raise ValueError("Sample size n_r must be at least 1.")
     if not (0.0 < delta < 1.0):
         raise ValueError("Significance level delta must lie in (0, 1).")
     return 1.0 - (delta ** (1.0 / k))
 
 
 def min_zero_disagreement_samples(eta_0: float, delta: float = 0.05) -> int:
-    """Minimum integer n_k >= ceil(ln(1/delta) / ln(1/(1 - z_u))) ensuring z_bar_k <= z_u."""
+    """Minimum integer n_r >= ceil(ln(1/delta) / ln(1/(1 - z_u))) ensuring z_bar_r <= z_u."""
     if not (0.0 < eta_0 < 1.0) or not (0.0 < delta < 1.0):
         raise ValueError("Target bound z_u and delta must lie in (0, 1).")
     return math.ceil(math.log(1.0 / delta) / math.log(1.0 / (1.0 - eta_0)))

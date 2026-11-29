@@ -135,12 +135,12 @@ def _cmd_verify_s1(s1_zip: Path | None) -> int:
 
     p1 = report.proposition1_exchange2
     print(
-        f"\nProposition 1 (Exchange 2, d_p=5): n(w_f)={p1.c_full:,}, n(w_l)={p1.c_lazy:,}, "
-        f"n(w_s)={p1.c_short:,} (optimal={p1.short_is_optimal}), E4-first={p1.c_e4_first:,} "
+        f"\nProposition 1 (Exchange 2, d_p=5): d_t(w_f)={p1.c_full:,}, d_t(w_l)={p1.c_lazy:,}, "
+        f"d_t(w_s)={p1.c_short:,} (optimal={p1.short_is_optimal}), E4-first={p1.c_e4_first:,} "
         f"(saves {p1.savings_probe_order:,} probe calls, {p1.savings_lazy_to_short} review calls)"
     )
     print(
-        f"Equation (5) Open SPICE (Exchange 2 vs Stage-1): "
+        f"Equation (3) Open SPICE (Exchange 2 vs Stage-1): "
         f"{report.exchange2_vs_stage1_open_gains} gains (s_+={report.exchange2_vs_stage1_open_gain_sum:.4f}), "
         f"{report.exchange2_vs_stage1_open_losses} losses (s_-={report.exchange2_vs_stage1_open_loss_sum:.4f}), "
         f"net={report.exchange2_vs_stage1_open_gain_sum - report.exchange2_vs_stage1_open_loss_sum:.4f}"

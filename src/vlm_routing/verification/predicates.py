@@ -35,7 +35,7 @@ def existential_predicate(answer_4b: str) -> bool:
 
 
 def is_object_consideration_query(question: str) -> bool:
-    """Zero-call object-consideration indicator f_c(q) (Section 3.4)."""
+    """Zero-call object-consideration indicator f_c(q) (Section 3.3)."""
     q_lower = question.lower()
     return ("should consider" in q_lower) or (
         "necessary" in q_lower and "into account" in q_lower
