@@ -62,6 +62,7 @@ All values below are reproduced directly by `vlm-routing verify-s1` and `vlm-rou
 - **Proposition 1 (Exchange 2, `d_p = 5`)**: `d_t(w_f) = 44,745`, `d_t(w_l) = 18,520`, `d_t(w_s) = 18,475` (exact output-equivalent minimum over `W_p`), vs. `E_4`-first `21,062` calls (saving 2,587 candidate calls and 45 review calls).
 - **Table 3 (5-fold physical-log-disjoint CV)**: 5-fold CV Ridge achieves `0.5757` Open SPICE, `0.7563` Binary Prefix, and `0.7462` ROUGE-L (`5,707 / 1,578 / 7,365`), trailing Stage-1 by `+0.0121` `[0.0088, 0.0152]` on Binary Prefix and `+0.0094` `[0.0068, 0.0119]` on ROUGE-L.
 - **Controlled 117-question subset (39 scenes)**: Removing multi-agent routing arguments under fixed selections increased Open SPICE from `0.3629` to `0.4411` (`+0.0782`), preventing argument-induced degradation relative to standalone Fixed 4B (`0.4355`), while broad Exchange 2 reduced Open SPICE from `0.5676` to `0.4108`.
+- **Live one-round Context Decoupling & heterogeneous routing agents (`artifacts/expA_live_routing_audit.json`, 39 scenes / 117 QA)**: Fresh end-to-end live execution reproduced the original `LLaVA-v1.6 + Qwen3-VL-8B` decoupling gain (`0.3107` -> `0.4340`, `+0.1233`, 95% CI `[0.0750, 0.1759]`) with `39/39` (`100.0000%`) deterministic selection stability. Under a completely disjoint heterogeneous routing pair (`InternVL3.5-8B` + `LLaVA-OneVision-7B`), live selections shifted to `20 x 2B` and `19 x 4B` (`39/39` coupled/decoupled agreement, `0` invalid Judge terminations), yielding a smaller non-significant Open SPICE change (`0.4723` -> `0.4848`, `+0.0125`, 95% CI `[-0.0240, 0.0468]`), showing that decoupling magnitude depends on the routing-agent family and selected-expert mix.
 
 ---
 
@@ -90,7 +91,8 @@ All values below are reproduced directly by `vlm-routing verify-s1` and `vlm-rou
 ```text
 ├── .github/workflows/ci.yml        # Automated pytest + S1 audit + Table 3 baseline CI
 ├── artifacts/
-│   └── Supplementary_File_S1.zip   # 2.1 MB anonymized 40-log audit archive (no images/references)
+│   ├── Supplementary_File_S1.zip       # 2.1 MB anonymized 40-log audit archive (no images/references)
+│   └── expA_live_routing_audit.json    # Anonymized 39-scene live Context Decoupling & hetero-agent audit
 ├── configs/
 │   ├── physical_log_splits.json    # 40 evaluation / 6 ICL / 4 development disjoint log IDs
 │   ├── inference_settings.json     # Pinned Qwen3-VL 2B/4B/8B & LLaVA commit hashes + decoding caps

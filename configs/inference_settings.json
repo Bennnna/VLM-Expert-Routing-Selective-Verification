@@ -25,6 +25,18 @@
       "revision": "c916e6cdcd760b4cecd1dd4907f84ac649f93b23",
       "license": "llama2",
       "source": "https://huggingface.co/llava-hf/llava-v1.6-vicuna-7b-hf"
+    },
+    "internvl35_8b": {
+      "repo_id": "OpenGVLab/InternVL3_5-8B",
+      "revision": "9bb6a56ad9cc69db95e2d4eeb15a52bbcac4ef79",
+      "dtype": "bfloat16",
+      "source": "https://huggingface.co/OpenGVLab/InternVL3_5-8B"
+    },
+    "onevision_7b": {
+      "repo_id": "llava-hf/llava-onevision-qwen2-7b-ov-hf",
+      "revision": "0d50680527681998e456c7b78950205bedd8a068",
+      "dtype": "float16",
+      "source": "https://huggingface.co/llava-hf/llava-onevision-qwen2-7b-ov-hf"
     }
   },
   "primary_review_model": "8B",
